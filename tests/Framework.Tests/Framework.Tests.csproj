@@ -1,0 +1,64 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <RootNamespace>Framework.Tests</RootNamespace>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <!-- Default run settings (result folder). Override with: dotnet test -s <file> -->
+    <RunSettingsFilePath>$(MSBuildProjectDirectory)\test.runsettings</RunSettingsFilePath>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.12.0" />
+    <PackageReference Include="NUnit" Version="4.6.1" />
+    <PackageReference Include="NUnit3TestAdapter" Version="6.4.0" />
+    <!-- Generator plugin only: it marks every scenario for retry. The attempt count is read from config at run time
+         by Support/NRetryAttribute.cs, so the package's own (build-time count) runtime library is excluded. -->
+    <PackageReference Include="NUnitRetry.ReqnrollPlugin" Version="2.1.0" ExcludeAssets="compile;runtime" />
+    <PackageReference Include="Reqnroll.NUnit" Version="3.3.4" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Framework.Core\Framework.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Configuration: base file, per-environment files and (git-ignored) local secrets -->
+    <None Update="Config\**\*.json;Config\**\*.env" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="reqnroll.json" CopyToOutputDirectory="PreserveNewest" />
+    <!-- JSON schemas used by API contract checks -->
+    <None Update="Api\Schemas\*.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <!-- ── Parallel workers from config ───────────────────────────────────────────────────────────────
+       NUnit needs the worker count before any test starts, so it is read from config when the project is built
+       (dotnet test builds first). Precedence: AF_Execution__Workers (shell/CI) > .env > Config/appsettings.env
+       (Execution__Workers) > Config/appsettings.json ("Workers", if that file is used). -->
+  <PropertyGroup>
+    <_AfSettingsEnvPath>$(MSBuildProjectDirectory)\Config\appsettings.env</_AfSettingsEnvPath>
+    <_AfSettingsEnv Condition="Exists('$(_AfSettingsEnvPath)')">$([System.IO.File]::ReadAllText($(_AfSettingsEnvPath)))</_AfSettingsEnv>
+    <_AfSettingsJsonPath>$(MSBuildProjectDirectory)\Config\appsettings.json</_AfSettingsJsonPath>
+    <_AfSettingsJson Condition="Exists('$(_AfSettingsJsonPath)')">$([System.IO.File]::ReadAllText($(_AfSettingsJsonPath)))</_AfSettingsJson>
+    <_AfDotEnvPath>$(MSBuildProjectDirectory)\..\..\.env</_AfDotEnvPath>
+    <_AfDotEnv Condition="Exists('$(_AfDotEnvPath)')">$([System.IO.File]::ReadAllText($(_AfDotEnvPath)))</_AfDotEnv>
+
+    <AfWorkers>$(AF_Execution__Workers)</AfWorkers>
+    <AfWorkers Condition="'$(AfWorkers)' == '' and '$(_AfDotEnv)' != ''">$([System.Text.RegularExpressions.Regex]::Match($(_AfDotEnv), `(?m)^\s*(export\s+)?(AF_)?Execution__Workers\s*=\s*\D?\d+`).Value)</AfWorkers>
+    <AfWorkers Condition="'$(AfWorkers)' == '' and '$(_AfSettingsEnv)' != ''">$([System.Text.RegularExpressions.Regex]::Match($(_AfSettingsEnv), `(?m)^\s*Execution__Workers\s*=\s*\d+`).Value)</AfWorkers>
+    <AfWorkers Condition="'$(AfWorkers)' == '' and '$(_AfSettingsJson)' != ''">$([System.Text.RegularExpressions.Regex]::Match($(_AfSettingsJson), `"Workers"\s*:\s*\d+`).Value)</AfWorkers>
+    <AfWorkers>$([System.Text.RegularExpressions.Regex]::Replace($(AfWorkers), `^.*?(\d+)\D*$`, `$1`))</AfWorkers>
+    <AfWorkers Condition="'$(AfWorkers)' == '' or '$(AfWorkers)' == '0'">4</AfWorkers>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <AssemblyAttribute Include="NUnit.Framework.LevelOfParallelismAttribute">
+      <_Parameter1>$(AfWorkers)</_Parameter1>
+      <_Parameter1_IsLiteral>true</_Parameter1_IsLiteral>
+    </AssemblyAttribute>
+  </ItemGroup>
+
+  <Target Name="AfShowExecutionSettings" BeforeTargets="CoreCompile">
+    <Message Importance="high" Text="Framework.Tests: $(AfWorkers) parallel worker(s) from Execution:Workers" />
+  </Target>
+
+</Project>

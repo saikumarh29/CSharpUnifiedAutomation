@@ -1,0 +1,81 @@
+# Runs the Reqnroll suite for one environment, publishes TRX results, the reporting-labs report,
+# and (optionally) pushes outcomes / bugs to the ADO test plan.
+#
+# Secret pipeline variables (Library or pipeline settings): ADO_PAT (optional: SYSTEM_ACCESSTOKEN is used when empty).
+# For an environment with real passwords add one per user, e.g. AF_Users__standard__Password: $(STANDARD_PASSWORD).
+
+trigger: none
+
+parameters:
+  - name: environment
+    displayName: Environment
+    type: string
+    default: demo
+    values: [demo]
+  - name: filter
+    displayName: Test filter (e.g. Category=smoke)
+    type: string
+    default: 'FullyQualifiedName~Framework.Tests'
+  - name: workers
+    displayName: Parallel workers (empty = Execution__Workers from appsettings.env)
+    type: string
+    default: ' '
+  - name: retryAttempts
+    displayName: Attempts per failing scenario (empty = Execution__RetryAttempts from config)
+    type: string
+    default: ' '
+  - name: publishToAdo
+    displayName: Publish outcomes to the ADO test plan
+    type: boolean
+    default: false
+  - name: createBugs
+    displayName: Create ADO bugs for failures
+    type: boolean
+    default: false
+
+pool:
+  vmImage: windows-latest
+
+variables:
+  TEST_ENV: ${{ parameters.environment }}
+  AF_AzureDevOps__Enabled: ${{ parameters.publishToAdo }}
+  AF_AzureDevOps__BugCreationEnabled: ${{ parameters.createBugs }}
+  # Only set when a value is given, so config stays in charge by default. Workers apply at build time.
+  ${{ if ne(trim(parameters.workers), '') }}:
+    AF_Execution__Workers: ${{ trim(parameters.workers) }}
+  ${{ if ne(trim(parameters.retryAttempts), '') }}:
+    AF_Execution__RetryAttempts: ${{ trim(parameters.retryAttempts) }}
+
+steps:
+  - task: UseDotNet@2
+    inputs: { packageType: sdk, version: 10.x }
+
+  - task: NodeTool@0
+    inputs: { versionSpec: 22.x }
+
+  - script: npm ci || npm install
+    displayName: Install report renderer
+
+  - script: dotnet build --configuration Release
+    displayName: Build
+
+  - script: >
+      dotnet test tests/Framework.Tests --configuration Release --no-build
+      --logger trx --filter "${{ parameters.filter }}"
+    displayName: Run tests (${{ parameters.environment }})
+    env:
+      AF_AzureDevOps__Pat: $(ADO_PAT)
+      SYSTEM_ACCESSTOKEN: $(System.AccessToken)
+
+  - task: PublishTestResults@2
+    condition: always()
+    inputs:
+      testResultsFormat: VSTest
+      testResultsFiles: 'TestResults/trx/*.trx'
+      testRunTitle: 'Reqnroll – ${{ parameters.environment }}'
+
+  - task: PublishPipelineArtifact@1
+    condition: always()
+    inputs:
+      targetPath: TestResults/reporting-labs
+      artifact: reporting-labs-${{ parameters.environment }}

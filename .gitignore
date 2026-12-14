@@ -1,0 +1,27 @@
+# Build
+bin/
+obj/
+.vs/
+*.user
+
+# Test output (reports, screenshots, traces, TRX)
+TestResults/
+reporting-labs.history.json
+
+# Node
+node_modules/
+
+# Secrets – never commit
+**/Config/secrets.local.json
+**/Config/secrets.*.local.json
+**/Config/environments/*.local.env
+.env
+.env.*
+!.env.example
+
+# App binaries for mobile tests (see apps/README.md)
+apps/*
+!apps/README.md
+
+# Claude Code personal settings (machine-specific)
+.claude/settings.local.json

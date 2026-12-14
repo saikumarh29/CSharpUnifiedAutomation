@@ -1,0 +1,13 @@
+{
+  "$schema": "https://schemas.reqnroll.net/reqnroll-config-latest.json",
+  "language": {
+    "feature": "en-US"
+  },
+  "generator": {
+    "addNonParallelizableMarkerForTags": [ "nonparallel" ]
+  },
+  "NRetrySettings": {
+    "maxRetries": 3,
+    "applyGlobally": true
+  }
+}

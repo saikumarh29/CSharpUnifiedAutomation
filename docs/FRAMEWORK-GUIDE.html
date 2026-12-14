@@ -1,0 +1,1093 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Test Automation Framework – Complete Guide</title>
+<style>
+  :root{
+    --bg:#f7f8fa; --panel:#ffffff; --text:#1d2330; --muted:#5b6475; --line:#e2e6ec;
+    --accent:#2f5fd0; --accent-soft:#e8eefc; --code:#f1f3f7; --ok:#1f8a4c; --ok-soft:#e5f5ec;
+    --warn:#a66300; --warn-soft:#fff3df; --bad:#b42318; --bad-soft:#fdecea;
+    --web:#2f5fd0; --api:#7a3fc4; --mob:#1f8a4c; --desk:#b25d00;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#14171c; --panel:#1b1f26; --text:#e6e9ef; --muted:#9aa3b2; --line:#2c323c;
+      --accent:#7ea2ff; --accent-soft:#222c44; --code:#232833; --ok:#5fcf8f; --ok-soft:#1a3326;
+      --warn:#f0b35a; --warn-soft:#3a2d17; --bad:#ff8a80; --bad-soft:#3d1f1d;
+      --web:#7ea2ff; --api:#b98cff; --mob:#5fcf8f; --desk:#f0a35a; }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;font:15px/1.6 "Segoe UI",system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--text)}
+  nav{position:fixed;top:0;left:0;bottom:0;width:270px;overflow-y:auto;background:var(--panel);border-right:1px solid var(--line);padding:20px 14px}
+  nav h2{font-size:15px;margin:0 0 12px;padding:0 8px}
+  nav a{display:block;padding:5px 8px;border-radius:6px;color:var(--muted);text-decoration:none;font-size:13.5px}
+  nav a:hover{background:var(--accent-soft);color:var(--accent)}
+  nav .grp{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:14px 8px 4px;opacity:.8}
+  main{margin-left:270px;padding:32px 48px 80px;max-width:1120px}
+  h1{font-size:30px;margin:0 0 6px}
+  h2{font-size:23px;margin:56px 0 12px;padding-top:12px;border-top:1px solid var(--line)}
+  h3{font-size:17.5px;margin:28px 0 8px}
+  h4{font-size:15px;margin:18px 0 6px}
+  p{margin:8px 0}
+  .lead{color:var(--muted);font-size:16.5px;margin-bottom:22px}
+  code{font-family:Consolas,"Cascadia Mono",monospace;font-size:13px;background:var(--code);padding:1px 5px;border-radius:4px}
+  pre{background:var(--code);border:1px solid var(--line);border-radius:8px;padding:12px 14px;overflow-x:auto;font:13px/1.5 Consolas,"Cascadia Mono",monospace;margin:10px 0}
+  pre code{background:none;padding:0}
+  .c{color:var(--muted)}
+  table{border-collapse:collapse;width:100%;margin:10px 0 16px;background:var(--panel);border:1px solid var(--line);border-radius:8px;overflow:hidden;font-size:14px}
+  th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+  th{background:var(--accent-soft);font-weight:600}
+  tr:last-child td{border-bottom:none}
+  .box{border-radius:8px;padding:10px 14px;margin:12px 0;border:1px solid var(--line);background:var(--panel)}
+  .tip{border-left:4px solid var(--ok);background:var(--ok-soft)}
+  .warn{border-left:4px solid var(--warn);background:var(--warn-soft)}
+  .bad{border-left:4px solid var(--bad);background:var(--bad-soft)}
+  .note{border-left:4px solid var(--accent);background:var(--accent-soft)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin:12px 0}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+  .card h4{margin:0 0 4px}
+  .tag{display:inline-block;font:12px Consolas,monospace;padding:1px 7px;border-radius:10px;border:1px solid var(--line);background:var(--code)}
+  .web{border-top:4px solid var(--web)} .api{border-top:4px solid var(--api)} .mob{border-top:4px solid var(--mob)} .desk{border-top:4px solid var(--desk)}
+  /* flow diagrams */
+  .flow{display:flex;flex-wrap:wrap;align-items:stretch;gap:0;margin:14px 0}
+  .flow .s{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 12px;font-size:13.5px;min-width:120px;max-width:220px}
+  .flow .s b{display:block;font-size:13.5px}
+  .flow .s small{color:var(--muted)}
+  .flow .a{align-self:center;padding:0 6px;color:var(--muted);font-size:18px}
+  .vflow{border-left:3px solid var(--accent);margin:12px 0 12px 10px;padding-left:18px}
+  .vflow .st{position:relative;margin:0 0 12px}
+  .vflow .st::before{content:"";position:absolute;left:-26px;top:5px;width:13px;height:13px;border-radius:50%;background:var(--accent)}
+  .vflow .st b{display:block}
+  .layers{margin:14px 0;display:grid;gap:6px}
+  .layer{display:grid;grid-template-columns:200px 1fr;gap:12px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 12px}
+  .layer .n{font-weight:600}
+  .layer .d{color:var(--muted);font-size:14px}
+  .arrow-down{text-align:center;color:var(--muted);line-height:1;font-size:14px}
+  .checklist li{list-style:none;margin:4px 0}
+  .checklist li::before{content:"☐ ";color:var(--accent)}
+  .k{white-space:nowrap}
+  .btn{display:inline-block;padding:4px 10px;border-radius:6px;background:var(--accent);color:#fff !important;text-decoration:none;font-size:13px;font-weight:600;white-space:nowrap;margin:2px 0}
+  .btn:hover{opacity:.88}
+  .btn.alt{background:var(--panel);color:var(--accent) !important;border:1px solid var(--accent)}
+  .need{display:inline-block;font-size:11.5px;padding:1px 7px;border-radius:10px;font-weight:600}
+  .need.all{background:var(--ok-soft);color:var(--ok)} .need.opt{background:var(--warn-soft);color:var(--warn)}
+  main a{color:var(--accent)}
+  footer{margin-top:60px;color:var(--muted);font-size:13px}
+  @media (max-width:900px){nav{display:none} main{margin-left:0;padding:20px}}
+  @media print{nav{display:none} main{margin:0;max-width:none} h2{page-break-before:always}}
+</style>
+</head>
+<body>
+
+<nav>
+  <h2>Framework Guide</h2>
+  <div class="grp">Start here</div>
+  <a href="#overview">1. What this framework is</a>
+  <a href="#quickstart">2. Quick start (15 minutes)</a>
+  <a href="#newperson">3. New person: day-one flow</a>
+  <div class="grp">How it works</div>
+  <a href="#architecture">4. Architecture (layers)</a>
+  <a href="#runflow">5. What happens in one run</a>
+  <a href="#folders">6. Folder structure</a>
+  <div class="grp">Test types</div>
+  <a href="#web">7. Web tests</a>
+  <a href="#api">8. API tests</a>
+  <a href="#mobile">9. Mobile tests</a>
+  <a href="#emulator-memory" style="padding-left:22px">↳ Emulator memory &amp; BrowserStack</a>
+  <a href="#desktop">10. Desktop tests</a>
+  <div class="grp">Control</div>
+  <a href="#config">11. Configuration</a>
+  <a href="#settings">12. Every setting: what it changes</a>
+  <a href="#envs">13. Environments &amp; secrets</a>
+  <a href="#tags">14. Tags</a>
+  <div class="grp">Working with it</div>
+  <a href="#addtest">15. Adding a test (flow)</a>
+  <a href="#actions">16. Shared actions reference</a>
+  <a href="#commands">17. All commands</a>
+  <a href="#parallel">18. Parallel &amp; retry</a>
+  <a href="#reports">19. Reports &amp; evidence</a>
+  <a href="#ado">20. Azure DevOps</a>
+  <a href="#ci">21. CI pipeline</a>
+  <div class="grp">Help</div>
+  <a href="#whencheck">22. What to check, when</a>
+  <a href="#trouble">23. Troubleshooting</a>
+  <a href="#newteam">24. Setting up for a new team/app</a>
+  <a href="#limits">25. Known limits</a>
+</nav>
+
+<main>
+
+<h1>Test Automation Framework – Complete Guide</h1>
+<p class="lead">How the framework works, how to run it, how to control it from config, and how to add tests for web, API, mobile and desktop applications. Written for someone who has never seen it before.</p>
+
+<!-- ═══════════════════════════════ 1 ═══════════════════════════════ -->
+<h2 id="overview">1. What this framework is</h2>
+<p>One C# test project that tests four kinds of application with the <b>same style</b> of test, the same report and the same Azure DevOps (ADO) integration:</p>
+
+<div class="grid">
+  <div class="card web"><h4>Web</h4>Browser tests with <b>Playwright</b>. Chromium, Edge, Chrome, Firefox or WebKit.<br><span class="tag">no tag</span></div>
+  <div class="card api"><h4>API</h4>REST tests with <b>RestAssured.Net</b>. No browser is opened.<br><span class="tag">@api</span></div>
+  <div class="card mob"><h4>Mobile</h4>Android / iOS apps with <b>Appium</b>. Emulator, phone or device cloud.<br><span class="tag">@mobile</span></div>
+  <div class="card desk"><h4>Desktop</h4>Windows apps with <b>Appium</b> (NovaWindows driver).<br><span class="tag">@desktop</span></div>
+</div>
+
+<p>Tests are written in plain English (<b>Gherkin</b>, run by <b>Reqnroll</b>), for example:</p>
+<pre><code>Scenario: Log in with valid credentials
+  When I log in to the demo shop as the "standard" user
+  Then I should see the products page</code></pre>
+
+<h3>What you get without writing any extra code</h3>
+<table>
+<tr><th>Feature</th><th>What it means</th><th>Controlled by</th></tr>
+<tr><td>Parallel runs</td><td>Several scenarios at the same time</td><td><code>Execution__Workers</code></td></tr>
+<tr><td>Automatic retry</td><td>A failed scenario is run again; passed-on-retry is reported as <i>flaky</i></td><td><code>Execution__RetryAttempts</code>, tag <code>@Retry(n)</code></td></tr>
+<tr><td>Screenshots</td><td>After every step or only on failure, embedded in the report</td><td><code>Evidence__Screenshot</code></td></tr>
+<tr><td>Playwright trace</td><td>Full replay of a failed web test</td><td><code>Evidence__Trace</code></td></tr>
+<tr><td>HTML report</td><td>reporting-labs report with history, trends, flaky detection</td><td><code>Reporting__*</code></td></tr>
+<tr><td>ADO results</td><td>Outcome of each scenario written to the ADO test plan</td><td><code>AzureDevOps__Enabled</code></td></tr>
+<tr><td>ADO bugs</td><td>A bug is filed for a failed scenario (no duplicates)</td><td><code>AzureDevOps__BugCreationEnabled</code></td></tr>
+<tr><td>Fetch tests from ADO</td><td>Turn ADO test cases into feature files</td><td><code>tools/AdoSync</code> or the MCP agent</td></tr>
+<tr><td>Environments</td><td>Same tests against dev / qa / uat by changing one word</td><td><code>TEST_ENV</code></td></tr>
+</table>
+
+<h3>Technology</h3>
+<table>
+<tr><th>Part</th><th>Tool</th></tr>
+<tr><td>Language / runtime</td><td>C# on .NET 10</td></tr>
+<tr><td>Test runner</td><td>NUnit 4 (run with <code>dotnet test</code>)</td></tr>
+<tr><td>BDD</td><td>Reqnroll 3 (Gherkin <code>.feature</code> files)</td></tr>
+<tr><td>Web</td><td>Microsoft Playwright</td></tr>
+<tr><td>Mobile / desktop</td><td>Appium 3 + UiAutomator2 (Android), XCUITest (iOS), NovaWindows (Windows)</td></tr>
+<tr><td>API</td><td>RestAssured.Net</td></tr>
+<tr><td>Report</td><td>reporting-labs (Node.js)</td></tr>
+<tr><td>CI</td><td>Azure Pipelines (<code>azure-pipelines.yml</code>)</td></tr>
+</table>
+
+<!-- ═══════════════════════════════ 2 ═══════════════════════════════ -->
+<h2 id="quickstart">2. Quick start (15 minutes)</h2>
+
+<h3>2.1 Downloads – install once on your machine</h3>
+<p><span class="need all">required</span> = everyone. <span class="need opt">optional</span> = only if you work on that kind of test. Click a button to open the official download page.</p>
+
+<h4>Required for everyone</h4>
+<table>
+<tr><th>Tool</th><th>Download</th><th>What to choose / how to install</th><th>Check after install</th></tr>
+<tr><td><b>.NET 10 SDK</b> <span class="need all">required</span><br><small>compiles and runs the tests</small></td>
+<td><a class="btn" href="https://dotnet.microsoft.com/download/dotnet/10.0" target="_blank" rel="noopener">⬇ Download</a></td>
+<td>Under <b>SDK 10.0.x</b>, pick <b>Windows x64 Installer</b> (Arm64 on an ARM PC). Run it with the defaults. <b>Not</b> the "Runtime" – you need the SDK.</td>
+<td><code>dotnet --version</code> → <code>10.0.x</code></td></tr>
+<tr><td><b>Node.js</b> <span class="need all">required</span><br><small>HTML report + Appium</small></td>
+<td><a class="btn" href="https://nodejs.org/en/download" target="_blank" rel="noopener">⬇ Download</a></td>
+<td>Take the <b>LTS</b> version, <b>Windows Installer (.msi)</b>, x64. Keep "Add to PATH" ticked. The "Tools for native modules" box is not needed.</td>
+<td><code>node -v</code> → <code>v22.x</code> or newer<br><code>npm -v</code></td></tr>
+<tr><td><b>Git</b> <span class="need all">required</span><br><small>get the code, commit</small></td>
+<td><a class="btn" href="https://git-scm.com/downloads/win" target="_blank" rel="noopener">⬇ Download</a></td>
+<td><b>64-bit Git for Windows Setup</b>. Defaults are fine; keep "Git from the command line and also from 3rd-party software".</td>
+<td><code>git --version</code></td></tr>
+<tr><td><b>An editor (IDE)</b> <span class="need all">required – pick one</span></td>
+<td><a class="btn" href="https://visualstudio.microsoft.com/downloads/" target="_blank" rel="noopener">⬇ Visual Studio</a><br><a class="btn" href="https://code.visualstudio.com/download" target="_blank" rel="noopener">⬇ VS Code</a><br><a class="btn" href="https://www.jetbrains.com/rider/download/" target="_blank" rel="noopener">⬇ Rider</a></td>
+<td><b>Visual Studio 2026</b> (Community is free): select the workload <b>“.NET desktop development”</b>; .NET 10 needs Visual Studio 2026.<br>
+<b>VS Code</b>: also install the <a href="https://marketplace.visualstudio.com/items?itemName=ms-dotnettools.csdevkit" target="_blank" rel="noopener">C# Dev Kit</a> extension.<br>
+<b>Rider</b>: paid / free for non-commercial use.</td>
+<td>open <code>AutomationFramework.sln</code> – it builds</td></tr>
+<tr><td><b>Reqnroll extension</b> <span class="need all">required</span><br><small>colours steps, "go to step definition"</small></td>
+<td><a class="btn" href="https://marketplace.visualstudio.com/items?itemName=Reqnroll.ReqnrollForVisualStudio2022" target="_blank" rel="noopener">⬇ for Visual Studio</a><br><a href="https://docs.reqnroll.net/latest/installation/setup-ide.html" target="_blank" rel="noopener">IDE setup for VS Code / Rider</a></td>
+<td>Visual Studio: <i>Extensions → Manage Extensions</i>, search <b>Reqnroll</b>, install, restart. VS Code / Rider: follow the Reqnroll IDE setup page.</td>
+<td>steps in a <code>.feature</code> file are coloured; F12 jumps to the C# method</td></tr>
+</table>
+<div class="box note"><b>Playwright browsers</b> need no download: they are fetched automatically on the first test run (<code>Browser__AutoInstall=true</code>). Behind a strict proxy, use the installed Edge instead: <code>Browser__Channel=msedge</code>.</div>
+
+<h4>Only for mobile tests</h4>
+<table>
+<tr><th>Tool</th><th>Download</th><th>What to choose / how to install</th><th>Check after install</th></tr>
+<tr><td><b>Android Studio</b> <span class="need opt">mobile</span><br><small>Android SDK, emulator, adb, Java</small></td>
+<td><a class="btn" href="https://developer.android.com/studio" target="_blank" rel="noopener">⬇ Download</a></td>
+<td>1. Install with the defaults (it includes Java/JDK).<br>
+2. First start: choose <b>Standard</b> setup – it downloads the SDK to <code>%LOCALAPPDATA%\Android\Sdk</code>.<br>
+3. <i>More Actions → SDK Manager → SDK Tools</i>: tick <b>Android SDK Build-Tools</b> (34), <b>Platform-Tools</b>, <b>Emulator</b> → Apply.<br>
+4. <i>More Actions → Virtual Device Manager → Create</i>: <b>Pixel 6</b>, system image <b>API 34</b>, name it <code>Pixel_6_API_34</code>.</td>
+<td><code>.\scripts\start-android-emulator.ps1</code> starts the emulator<br><code>adb devices</code> lists it</td></tr>
+<tr><td><b>Appium Inspector</b> <span class="need opt">mobile / desktop</span><br><small>see element ids of an app</small></td>
+<td><a class="btn" href="https://github.com/appium/appium-inspector/releases" target="_blank" rel="noopener">⬇ Download</a></td>
+<td>Under the latest release → <b>Assets</b>, take the Windows <code>.exe</code>. Connect it to <code>http://127.0.0.1:4723</code> while Appium runs (<code>npm run appium</code>).</td>
+<td>it shows the app screen and element tree</td></tr>
+<tr><td><b>A real Android phone</b> <span class="need opt">optional</span></td>
+<td><a href="https://developer.android.com/studio/debug/dev-options" target="_blank" rel="noopener">Enable USB debugging</a></td>
+<td>Settings → About phone → tap <b>Build number</b> 7 times → Developer options → <b>USB debugging</b> on. Connect by USB and accept the prompt on the phone.</td>
+<td><code>adb devices</code> shows the phone as <code>device</code></td></tr>
+<tr><td><b>Xcode</b> <span class="need opt">iOS only, Mac only</span></td>
+<td><a class="btn" href="https://developer.apple.com/xcode/" target="_blank" rel="noopener">⬇ Download</a></td>
+<td>From the Mac App Store. Then <code>npm run appium:ios</code> to install the iOS driver.</td>
+<td><code>xcrun simctl list devices</code></td></tr>
+</table>
+<p>Appium itself and its drivers need no separate download: <code>npm install</code> installs them from <code>package.json</code>.</p>
+
+<h4>Only for desktop tests</h4>
+<table>
+<tr><th>Tool</th><th>Download</th><th>What it is for</th></tr>
+<tr><td><b>Accessibility Insights for Windows</b> <span class="need opt">desktop</span></td>
+<td><a class="btn" href="https://accessibilityinsights.io/downloads/" target="_blank" rel="noopener">⬇ Download</a></td>
+<td>Hover over a control in your Windows app to see its <b>AutomationId</b> – that is the value for <code>Actions.ByAccessibilityId("…")</code>.</td></tr>
+</table>
+
+<h4>For Azure DevOps and AI-assisted test writing</h4>
+<table>
+<tr><th>Item</th><th>Link</th><th>What to do</th></tr>
+<tr><td><b>ADO personal access token (PAT)</b> <span class="need opt">to publish results / bugs from your PC</span></td>
+<td><a href="https://learn.microsoft.com/azure/devops/organizations/accounts/use-personal-access-tokens-to-authenticate" target="_blank" rel="noopener">How to create a PAT</a></td>
+<td>ADO → user settings → <i>Personal access tokens</i> → New. Scopes: <b>Work Items (Read &amp; write)</b>, <b>Test Management (Read &amp; write)</b>. Put it in <code>Config/environments/&lt;env&gt;.local.env</code> as <code>AzureDevOps__Pat=…</code>. Never commit it.</td></tr>
+<tr><td><b>Claude Code</b> <span class="need opt">optional</span></td>
+<td><a href="https://docs.claude.com/en/docs/claude-code/overview" target="_blank" rel="noopener">Install Claude Code</a></td>
+<td>Run it in the repository folder. It reads <code>.mcp.json</code> and can generate tests from ADO test cases.</td></tr>
+<tr><td><b>Azure DevOps MCP server</b></td>
+<td><a href="https://github.com/microsoft/azure-devops-mcp" target="_blank" rel="noopener">About the server</a></td>
+<td>Nothing to install: <code>.mcp.json</code> starts it with <code>npx</code>. It signs you in with your Microsoft account the first time.</td></tr>
+</table>
+
+<h4>Faster: install the required tools with one command</h4>
+<p>Windows has <b>winget</b> built in. In PowerShell:</p>
+<pre><code>winget install Microsoft.DotNet.SDK.10
+winget install OpenJS.NodeJS.LTS
+winget install Git.Git
+winget install Microsoft.VisualStudioCode       <span class="c"># or install Visual Studio from the link above</span>
+winget install Google.AndroidStudio             <span class="c"># mobile only</span></code></pre>
+<p>Close and reopen PowerShell afterwards so the new commands are found.</p>
+
+<h4>Reference documentation</h4>
+<table>
+<tr><th>Topic</th><th>Link</th></tr>
+<tr><td>Playwright for .NET (web)</td><td><a href="https://playwright.dev/dotnet/docs/intro" target="_blank" rel="noopener">playwright.dev/dotnet</a> · locators: <a href="https://playwright.dev/dotnet/docs/locators" target="_blank" rel="noopener">Locators guide</a></td></tr>
+<tr><td>Playwright trace viewer</td><td><a href="https://trace.playwright.dev" target="_blank" rel="noopener">trace.playwright.dev</a> – drag a <code>trace.zip</code> onto the page</td></tr>
+<tr><td>Reqnroll (Gherkin, steps, hooks)</td><td><a href="https://docs.reqnroll.net" target="_blank" rel="noopener">docs.reqnroll.net</a> · Gherkin syntax: <a href="https://cucumber.io/docs/gherkin/reference/" target="_blank" rel="noopener">Gherkin reference</a></td></tr>
+<tr><td>NUnit (test runner)</td><td><a href="https://docs.nunit.org" target="_blank" rel="noopener">docs.nunit.org</a></td></tr>
+<tr><td>Test filters for <code>dotnet test</code></td><td><a href="https://learn.microsoft.com/dotnet/core/testing/selective-unit-tests" target="_blank" rel="noopener">Run selected tests</a></td></tr>
+<tr><td>Appium (mobile, desktop)</td><td><a href="https://appium.io/docs/en/latest/" target="_blank" rel="noopener">appium.io docs</a> · <a href="https://github.com/appium/appium-uiautomator2-driver" target="_blank" rel="noopener">UiAutomator2 driver</a> · <a href="https://github.com/appium/appium-xcuitest-driver" target="_blank" rel="noopener">XCUITest driver</a> · <a href="https://github.com/AutomateThePlanet/appium-novawindows-driver" target="_blank" rel="noopener">NovaWindows driver</a></td></tr>
+<tr><td>RestAssured.Net (API)</td><td><a href="https://github.com/basdijkstra/rest-assured-net" target="_blank" rel="noopener">github.com/basdijkstra/rest-assured-net</a></td></tr>
+<tr><td>Azure Pipelines YAML</td><td><a href="https://learn.microsoft.com/azure/devops/pipelines/yaml-schema/" target="_blank" rel="noopener">YAML schema</a></td></tr>
+</table>
+
+<h3>2.2 First run</h3>
+<pre><code><span class="c"># in the repository folder</span>
+npm install                                   <span class="c"># report renderer + Appium (once)</span>
+dotnet build                                  <span class="c"># compile</span>
+dotnet test tests/Framework.Tests             <span class="c"># run all tests (Playwright browsers download on first run)</span>
+start TestResults\reporting-labs\index.html   <span class="c"># open the report</span></code></pre>
+
+<div class="box tip"><b>Expected result:</b> web, API and desktop tests pass. The 3 mobile tests show as <b>skipped</b> with the reason <i>"No Android emulator or phone is connected"</i>. That is correct: they run only when an emulator is open (see <a href="#mobile">section 9</a>).</div>
+
+<h3>2.3 Useful first commands</h3>
+<pre><code>$env:AF_Browser__Headless='false'; dotnet test tests/Framework.Tests --filter "Category=smoke"   <span class="c"># watch the browser, smoke only</span>
+dotnet test tests/Framework.Tests --filter "Category=api"                                      <span class="c"># API tests only</span>
+.\scripts\start-android-emulator.ps1 -RunTests                                                <span class="c"># start emulator + run mobile tests</span></code></pre>
+
+<!-- ═══════════════════════════════ 3 ═══════════════════════════════ -->
+<h2 id="newperson">3. New person: day-one flow</h2>
+<p>Follow these steps in order. Each step says what to look at and why.</p>
+<div class="vflow">
+  <div class="st"><b>1. Install the tools</b><a href="#quickstart">Section 2.1</a> has a download button for each tool. Run the check commands; all must print a version.</div>
+  <div class="st"><b>2. Run everything once</b>Section 2.2. If something fails here, it is a machine problem – see <a href="#trouble">Troubleshooting</a>.</div>
+  <div class="st"><b>3. Open the report</b><code>TestResults\reporting-labs\index.html</code>. Click a scenario: you see every step with its screenshot.</div>
+  <div class="st"><b>4. Read one test end to end</b><code>Features/Demo/DemoLogin.feature</code> → <code>StepDefinitions/Demo/DemoLoginSteps.cs</code> → <code>Pages/Demo/DemoLoginPage.cs</code>. This is the pattern for every test (<a href="#architecture">section 4</a>).</div>
+  <div class="st"><b>5. Read the config file</b><code>tests/Framework.Tests/Config/appsettings.env</code>. Every line has a comment. Then <code>Config/environments/demo.env</code>.</div>
+  <div class="st"><b>6. Change one setting and run again</b>e.g. <code>Browser__Headless=false</code> in a root <code>.env</code> file (copy <code>.env.example</code>) – watch the browser.</div>
+  <div class="st"><b>7. Make a test fail on purpose</b>Change an expected message in the feature. Run it: see the retry in the log, the failure screenshot and the trace in the report. Undo the change.</div>
+  <div class="st"><b>8. Add a small test</b>Follow <a href="#addtest">section 15</a>.</div>
+  <div class="st"><b>9. Optional: mobile</b>Install Android Studio, create an emulator, run <code>.\scripts\start-android-emulator.ps1 -RunTests</code>.</div>
+</div>
+
+<!-- ═══════════════════════════════ 4 ═══════════════════════════════ -->
+<h2 id="architecture">4. Architecture (layers)</h2>
+<p>Every test, whatever its type, goes through the same layers. Each layer has <b>one job</b>. This is the Page Object Model (POM).</p>
+
+<div class="layers">
+  <div class="layer"><span class="n">Feature file</span><span class="d"><code>Features/&lt;Area&gt;/*.feature</code> – the test in plain English, <b>with its test data</b> (inputs, expected texts). No code.</span></div>
+  <div class="arrow-down">▼ each line is matched to a C# method</div>
+  <div class="layer"><span class="n">Step definitions</span><span class="d"><code>StepDefinitions/&lt;Area&gt;/*Steps.cs</code> – one short method per sentence. Only calls a page/screen/API class. No locators, no waits.</span></div>
+  <div class="arrow-down">▼</div>
+  <div class="layer"><span class="n">Page / Screen / Api objects</span><span class="d"><code>Pages/</code> (web), <code>Screens/</code> (mobile &amp; desktop), <code>Api/</code> – the <b>locators</b> of one page and its flows (e.g. <code>LoginAs(user)</code>).</span></div>
+  <div class="arrow-down">▼ every click / type / check goes through ONE shared class</div>
+  <div class="layer"><span class="n">Shared actions</span><span class="d"><code>CommonActions</code> (web), <code>AppActions</code> (mobile/desktop), <code>ApiActions</code> (API) – click, type, wait, assert, logging, masking of passwords. <b>Written once, used everywhere.</b></span></div>
+  <div class="arrow-down">▼</div>
+  <div class="layer"><span class="n">Drivers</span><span class="d">Playwright · Appium · RestAssured.Net</span></div>
+</div>
+
+<p>Around these layers, the <b>hooks</b> (<code>Hooks/ScenarioHooks.cs</code>, <code>Hooks/TestRunHooks.cs</code>) do the work every test needs: open the right session, take screenshots, record results, write the report, talk to ADO. A test never has to do this itself.</p>
+
+<h3>Why it matters</h3>
+<table>
+<tr><th>If this changes…</th><th>…you edit only</th></tr>
+<tr><td>A button's locator</td><td>the one page/screen class</td></tr>
+<tr><td>How "click" waits or logs</td><td>the shared actions class (all tests benefit)</td></tr>
+<tr><td>The wording of a test / expected text</td><td>the feature file</td></tr>
+<tr><td>The URL, user or password</td><td>the environment file (config)</td></tr>
+<tr><td>Browser, retries, workers, screenshots</td><td><code>appsettings.env</code> (config)</td></tr>
+</table>
+
+<!-- ═══════════════════════════════ 5 ═══════════════════════════════ -->
+<h2 id="runflow">5. What happens in one run</h2>
+<p>When you type <code>dotnet test tests/Framework.Tests</code>:</p>
+
+<div class="vflow">
+  <div class="st"><b>1. Build</b>The project is compiled. The build reads <code>Execution__Workers</code> from config and fixes the number of parallel workers. Reqnroll turns each <code>.feature</code> into a test; every scenario is marked for retry.</div>
+  <div class="st"><b>2. Run starts</b> (<code>TestRunHooks</code>)<br>Config is loaded (all files, see <a href="#config">section 11</a>), the environment is chosen (<code>TEST_ENV</code>, default <code>demo</code>), and the settings are checked (e.g. a missing URL stops the run with a clear message).</div>
+  <div class="st"><b>3. For each scenario</b> (in parallel, <code>ScenarioHooks</code>)
+    <ul>
+      <li>The tags decide the type: no tag → <b>web</b>, <code>@api</code> → API, <code>@mobile</code> → mobile, <code>@desktop</code> → desktop.</li>
+      <li>Can it run here? Mobile needs a connected device (or device cloud); desktop needs Windows. If not → <b>skipped</b> with the reason.</li>
+      <li>The session is opened: a fresh browser context, an API session, or an Appium session (Appium server started automatically if needed).</li>
+      <li>The steps run. After each step: screenshot (per <code>Evidence__Screenshot</code>), step time and result are recorded.</li>
+      <li>On failure: failure screenshot, trace (web), page source (mobile/desktop), request log (API).</li>
+      <li>The session is closed.</li>
+    </ul>
+  </div>
+  <div class="st"><b>4. Retry</b>If the scenario failed and attempts are left (<code>Execution__RetryAttempts</code>), the whole scenario runs again from the start.</div>
+  <div class="st"><b>5. Run ends</b>
+    <ul>
+      <li>Attempts are grouped: passed / failed / <b>flaky</b> (failed then passed).</li>
+      <li>The HTML report is written to <code>TestResults/reporting-labs/index.html</code>.</li>
+      <li>If ADO is on: one test run with all results is published; bugs are filed for scenarios that failed every attempt.</li>
+    </ul>
+  </div>
+</div>
+
+<div class="flow">
+  <div class="s"><b>dotnet test</b><small>build + workers</small></div><div class="a">→</div>
+  <div class="s"><b>Load config</b><small>env + secrets</small></div><div class="a">→</div>
+  <div class="s"><b>Scenario</b><small>tags → session</small></div><div class="a">→</div>
+  <div class="s"><b>Steps</b><small>screenshots</small></div><div class="a">→</div>
+  <div class="s"><b>Retry?</b><small>if failed</small></div><div class="a">→</div>
+  <div class="s"><b>Report + ADO</b><small>once, at the end</small></div>
+</div>
+
+<!-- ═══════════════════════════════ 6 ═══════════════════════════════ -->
+<h2 id="folders">6. Folder structure</h2>
+<pre><code>AutomationFramework.sln
+├─ src/Framework.Core/              <span class="c">the engine – reused by every test, rarely changed</span>
+│   ├─ Browser/                     <span class="c">Playwright browser pool and sessions</span>
+│   ├─ Appium/                      <span class="c">Appium server start, sessions, device detection</span>
+│   ├─ Api/                         <span class="c">ApiActions (RestAssured.Net)</span>
+│   ├─ Utils/                       <span class="c">CommonActions (web), AppActions (mobile/desktop), TestDataGenerator</span>
+│   ├─ Config/                      <span class="c">ConfigManager (loads the .env files), FrameworkSettings (all settings + defaults)</span>
+│   ├─ AzureDevOps/                 <span class="c">publish results, create bugs, read test cases</span>
+│   ├─ Reporting/                   <span class="c">reporting-labs report writer</span>
+│   └─ Logging/, Model/
+├─ tests/Framework.Tests/           <span class="c">YOUR TESTS – this is where you work</span>
+│   ├─ Config/
+│   │   ├─ appsettings.env          <span class="c">framework settings (workers, retry, browser, screenshots, ADO, Appium)</span>
+│   │   └─ environments/
+│   │       ├─ demo.env             <span class="c">one file per environment: URL, users, API URLs</span>
+│   │       └─ example.local.env.template  <span class="c">copy to &lt;env&gt;.local.env for passwords (git-ignored)</span>
+│   ├─ Features/&lt;Area&gt;/            <span class="c">.feature files (Demo, Api, Mobile, Desktop)</span>
+│   ├─ StepDefinitions/&lt;Area&gt;/     <span class="c">step classes</span>
+│   ├─ Pages/                       <span class="c">web page objects (BasePage + one class per page)</span>
+│   ├─ Screens/                     <span class="c">mobile and desktop screen objects (BaseScreen + ...)</span>
+│   ├─ Api/                         <span class="c">API objects (BaseApi + ...) and JSON schemas</span>
+│   ├─ Hooks/                       <span class="c">ScenarioHooks, TestRunHooks – session, evidence, report, ADO</span>
+│   └─ Support/                     <span class="c">retry attribute, run context</span>
+├─ tests/Framework.Core.Tests/      <span class="c">unit tests of the engine itself</span>
+├─ tools/AdoSync/                   <span class="c">command-line tool: ADO test cases → feature file</span>
+├─ apps/                            <span class="c">mobile app files (.apk / .zip), git-ignored</span>
+├─ scripts/start-android-emulator.ps1
+├─ docs/                            <span class="c">this guide + SETUP-GUIDE.md</span>
+├─ .env.example                     <span class="c">copy to .env for your own machine settings</span>
+├─ .mcp.json                        <span class="c">MCP servers for Claude Code (ADO, Playwright)</span>
+├─ azure-pipelines.yml              <span class="c">CI pipeline</span>
+└─ package.json                     <span class="c">Node tools: report, Appium</span></code></pre>
+<p>After a run: <code>TestResults/</code> holds the report, screenshots, traces, logs and TRX files.</p>
+
+<!-- ═══════════════════════════════ 7 ═══════════════════════════════ -->
+<h2 id="web">7. Web tests</h2>
+<div class="box note"><b>Tag:</b> none needed (default) · <b>Driver:</b> Playwright · <b>Shared actions:</b> <code>CommonActions</code> · <b>Objects:</b> <code>Pages/</code> · <b>Sample:</b> <code>Features/Demo/DemoLogin.feature</code></div>
+
+<h3>How it works</h3>
+<ul>
+  <li>One browser per worker is started and reused; <b>each scenario gets a fresh browser context</b> (clean cookies/storage), so tests never affect each other.</li>
+  <li>The site URL comes from <code>App__BaseUrl</code> in the environment file. A page opens its own path: <code>PagePath =&gt; "/cart"</code>.</li>
+  <li>Every action waits automatically for the element (no sleeps). Assertions keep retrying for up to 15 s.</li>
+</ul>
+
+<h3>What you can change</h3>
+<table>
+<tr><th>Want</th><th>Set</th><th>Effect</th></tr>
+<tr><td>Watch the browser</td><td><code>Browser__Headless=false</code></td><td>a window opens</td></tr>
+<tr><td>Another browser</td><td><code>Browser__Name=firefox</code> (or <code>webkit</code>)</td><td>runs in Firefox</td></tr>
+<tr><td>Real Edge / Chrome</td><td><code>Browser__Channel=msedge</code> (or <code>chrome</code>)</td><td>uses the installed browser, no download</td></tr>
+<tr><td>Slow down to follow</td><td><code>Browser__SlowMoMs=500</code></td><td>500 ms pause per action</td></tr>
+<tr><td>Bigger window</td><td><code>Browser__ViewportWidth=1920</code>, <code>Browser__ViewportHeight=1080</code></td><td>screen size</td></tr>
+<tr><td>Slow app</td><td><code>Timeouts__DefaultMs=60000</code>, <code>Timeouts__ExpectMs=30000</code></td><td>longer waits</td></tr>
+<tr><td>Full replay of every test</td><td><code>Evidence__Trace=Always</code></td><td>trace.zip per scenario</td></tr>
+</table>
+
+<h3>Finding elements</h3>
+<p>Each page object chooses how to find each element. Prefer the first rows – they survive UI changes best.</p>
+<table>
+<tr><th>Locator</th><th>Finds</th><th>Example</th></tr>
+<tr><td><code>ByRole</code></td><td>by role and visible name (best)</td><td><code>Actions.ByRole(AriaRole.Button, "Save")</code></td></tr>
+<tr><td><code>ByLabel</code></td><td>input by its label</td><td><code>Actions.ByLabel("Email")</code></td></tr>
+<tr><td><code>ByText</code> / <code>ByPlaceholder</code></td><td>by visible text / placeholder</td><td><code>Actions.ByText("Welcome")</code></td></tr>
+<tr><td><code>ById</code></td><td><code>id="…"</code></td><td><code>Actions.ById("username")</code></td></tr>
+<tr><td><code>ByTestId</code></td><td><code>data-testid="…"</code></td><td><code>Actions.ByTestId("checkout")</code></td></tr>
+<tr><td><code>ByAttribute</code></td><td>any attribute</td><td><code>Actions.ByAttribute("data-qa", "save")</code></td></tr>
+<tr><td><code>Locate</code></td><td>CSS or XPath</td><td><code>Actions.Locate("table#orders tr")</code></td></tr>
+</table>
+
+<!-- ═══════════════════════════════ 8 ═══════════════════════════════ -->
+<h2 id="api">8. API tests</h2>
+<div class="box note"><b>Tag:</b> <code>@api</code> · <b>Driver:</b> RestAssured.Net · <b>Shared actions:</b> <code>ApiActions</code> · <b>Objects:</b> <code>Api/</code> · <b>Sample:</b> <code>Features/Api/Posts.feature</code></div>
+<h3>How it works</h3>
+<ul>
+  <li>No browser is started, so API tests are fast.</li>
+  <li>Each API has a <b>name</b>. Its base URL is in the environment file: <code>Apis__jsonplaceholder__BaseUrl=https://…</code>.</li>
+  <li>Tokens / headers: <code>Apis__&lt;name&gt;__Headers__Authorization=Bearer …</code> in <code>&lt;env&gt;.local.env</code> (masked in logs).</li>
+  <li>Every request and response is attached to the report as <b>API calls</b>.</li>
+</ul>
+<h3>Ready-made response steps</h3>
+<pre><code>Then the response status should be 200
+And the response field "title" should be "Hello"          <span class="c"># JSON path: title, $.items[0].id</span>
+And the response field "id" should not be empty
+And the response should contain 10 items
+And every item should have "userId" equal to "1"
+And the response should match the "post" schema           <span class="c"># Api/Schemas/post.schema.json</span>
+And the response time should be under 2000 ms
+And the response header "Content-Type" should be "application/json; charset=utf-8"</code></pre>
+<h3>An API object</h3>
+<pre><code>public sealed class PostsApi(ApiActions actions) : BaseApi(actions)
+{
+    protected override string ApiName =&gt; "jsonplaceholder";          <span class="c">// = Apis__jsonplaceholder__... in config</span>
+    public void GetPost(int id) =&gt; Actions.Get(ApiName, $"/posts/{id}");
+    public void CreatePost(string title, string body, int userId) =&gt;
+        Actions.Post(ApiName, "/posts", new Post { Title = title, Body = body, UserId = userId });
+}</code></pre>
+
+<!-- ═══════════════════════════════ 9 ═══════════════════════════════ -->
+<h2 id="mobile">9. Mobile tests</h2>
+<div class="box note"><b>Tag:</b> <code>@mobile</code> · <b>Driver:</b> Appium (UiAutomator2 / XCUITest) · <b>Shared actions:</b> <code>AppActions</code> · <b>Objects:</b> <code>Screens/Mobile/</code> · <b>Sample:</b> <code>Features/Mobile/MobileLogin.feature</code></div>
+
+<h3>When do mobile tests run? (automatic)</h3>
+<table>
+<tr><th>Situation</th><th>Result</th></tr>
+<tr><td>Android emulator or phone connected (<code>adb devices</code> lists it)</td><td><b style="color:var(--ok)">run</b></td></tr>
+<tr><td><code>Appium__ServerUrl</code> points at a device cloud / remote grid</td><td><b style="color:var(--ok)">run</b> (the cloud gives the device)</td></tr>
+<tr><td>iOS profile on a Mac with a booted simulator</td><td><b style="color:var(--ok)">run</b></td></tr>
+<tr><td>Nothing connected</td><td><b style="color:var(--warn)">skipped</b> – reason in the report: <i>"No Android emulator or phone is connected…"</i></td></tr>
+</table>
+<p>No setting needs to be switched: open the emulator and they run, close it and they are skipped.</p>
+
+<h3>How it works</h3>
+<div class="flow">
+  <div class="s"><b>Device check</b><small>adb devices</small></div><div class="a">→</div>
+  <div class="s"><b>Appium server</b><small>started if not running<br>(log: TestResults/appium.log)</small></div><div class="a">→</div>
+  <div class="s"><b>Profile</b><small>Appium__MobileProfile → android</small></div><div class="a">→</div>
+  <div class="s"><b>Install + open app</b><small>from Profiles__android__app</small></div><div class="a">→</div>
+  <div class="s"><b>Steps</b><small>AppActions</small></div>
+</div>
+
+<h3>One-time setup (Windows, Android)</h3>
+<ol>
+  <li>Install <b>Android Studio</b> (<a href="https://developer.android.com/studio" target="_blank" rel="noopener">download</a>; steps in <a href="#quickstart">section 2.1</a>). In Device Manager create an emulator (e.g. <code>Pixel_6_API_34</code>). In SDK Manager install <b>Build-Tools 34</b>.</li>
+  <li>Put the app file in <code>apps/</code> (the sample <code>.apk</code> is already there).</li>
+  <li>Make sure the PC has about <b>2.5 GB free memory</b> – the emulator will not start otherwise. This is the most common problem: see <a href="#emulator-memory">Emulator memory problem</a> below.</li>
+</ol>
+
+<h3>Run</h3>
+<pre><code>.\scripts\start-android-emulator.ps1 -RunTests     <span class="c"># sets ANDROID_HOME/JAVA_HOME, starts emulator, waits for boot, runs @mobile</span>
+.\scripts\start-android-emulator.ps1               <span class="c"># only start the emulator; then run any dotnet test command</span>
+.\scripts\start-android-emulator.ps1 -Persist      <span class="c"># also save ANDROID_HOME/JAVA_HOME for your user</span>
+.\scripts\start-android-emulator.ps1 -Headless -Avd Pixel_8_API_35   <span class="c"># no window / another emulator</span>
+npm run test:mobile                                <span class="c"># same as -RunTests</span></code></pre>
+
+<h3 id="emulator-memory">Emulator memory problem – and why a device cloud (BrowserStack) avoids it</h3>
+<div class="box warn"><b>The usual blocker for mobile tests on a laptop is memory, not the tests.</b>
+The Android emulator is a full virtual phone running on your PC. It needs about <b>2.5 GB of free memory</b>
+on top of what is already in use (browser, Teams, Outlook, IDE, the tests themselves). On a typical work laptop it often
+<b>does not start</b>, starts very slowly, or makes the whole PC (and the tests) slow and flaky.</div>
+
+<h4>What you see when memory is short</h4>
+<table>
+<tr><th>Symptom</th><th>Where</th></tr>
+<tr><td>The script stops with <i>"not enough free memory"</i> before starting the emulator</td><td><code>start-android-emulator.ps1</code> checks this first</td></tr>
+<tr><td>The emulator window never finishes booting (<i>"did not finish booting within 300 s"</i>)</td><td><code>TestResults/emulator.log</code></td></tr>
+<tr><td>The emulator closes by itself, or Windows warns that memory is low</td><td>–</td></tr>
+<tr><td>Mobile tests time out or pass/fail randomly; the whole PC is slow</td><td>report: timeouts, flaky results</td></tr>
+<tr><td>All mobile tests <b>skipped</b> – the emulator is not running</td><td>report: skip reason</td></tr>
+</table>
+
+<h4>What helps on your own PC</h4>
+<ul>
+  <li>Close memory-heavy apps (extra browser windows, Teams, other IDEs) before starting the emulator.</li>
+  <li>Run it without a window: <code>.\scripts\start-android-emulator.ps1 -Headless</code> (saves some memory and CPU).</li>
+  <li>Give the virtual phone less memory: Android Studio → Virtual Device Manager → ✎ Edit → <i>Show Advanced Settings</i> → <b>RAM</b> 1536 MB.</li>
+  <li>Make sure hardware acceleration is on (<a href="https://developer.android.com/studio/run/emulator-acceleration" target="_blank" rel="noopener">emulator acceleration guide</a>) – without it the emulator is very slow.</li>
+  <li>Use a <b>real Android phone over USB</b> instead – it uses almost no PC memory (see <a href="#quickstart">section 2.1</a>, USB debugging).</li>
+</ul>
+
+<h4>The real fix: run on a device cloud (BrowserStack App Automate)</h4>
+<p>A device cloud such as <a href="https://www.browserstack.com/app-automate" target="_blank" rel="noopener">BrowserStack App Automate</a> runs your app on <b>real phones in their data centre</b>.
+Your PC (or the CI agent) only sends the Appium commands over the internet – <b>no emulator, no Android Studio, no local memory needed</b>.</p>
+
+<table>
+<tr><th></th><th>Local emulator</th><th>Real phone (USB)</th><th>BrowserStack (device cloud)</th></tr>
+<tr><td>Memory on your PC</td><td>~2.5 GB extra – <b>often the blocker</b></td><td>very little</td><td><b>none</b></td></tr>
+<tr><td>Setup per person</td><td>Android Studio, SDK, emulator image</td><td>USB debugging + cable</td><td>username + access key only</td></tr>
+<tr><td>Runs in Azure Pipelines (hosted agent)</td><td>no</td><td>no</td><td><b>yes</b></td></tr>
+<tr><td>Devices</td><td>virtual phone only</td><td>the phone you have</td><td>thousands of real Android and iOS models and OS versions</td></tr>
+<tr><td>iOS from Windows</td><td>no (Mac + Xcode)</td><td>no</td><td><b>yes</b></td></tr>
+<tr><td>Parallel devices</td><td>1 (limited by memory)</td><td>1 per phone</td><td>as many as your plan allows</td></tr>
+<tr><td>Evidence</td><td>framework screenshots</td><td>framework screenshots</td><td>framework screenshots + video and device logs in BrowserStack</td></tr>
+<tr><td>Cost</td><td>free</td><td>free (a phone)</td><td>paid subscription (<a href="https://www.browserstack.com/pricing" target="_blank" rel="noopener">pricing</a>)</td></tr>
+</table>
+
+<h4>How it fits this framework</h4>
+<ul>
+  <li>The tests, screens and steps <b>do not change</b> – the same <code>@mobile</code> scenarios run on the cloud device.</li>
+  <li>The framework already treats a <b>remote</b> <code>Appium__ServerUrl</code> as "device available", so the mobile tests run instead of being skipped.</li>
+  <li>The switch is config only – a cloud profile, for example in an environment file used for cloud runs:</li>
+</ul>
+<pre><code>Appium__ServerUrl=https://hub-cloud.browserstack.com/wd/hub
+Appium__AutoStart=false                                   <span class="c"># do not start a local Appium server</span>
+Appium__MobileProfile=browserstack-android
+Appium__Profiles__browserstack-android__platformName=Android
+Appium__Profiles__browserstack-android__automationName=UiAutomator2
+Appium__Profiles__browserstack-android__deviceName=Google Pixel 8
+Appium__Profiles__browserstack-android__platformVersion=14.0
+Appium__Profiles__browserstack-android__app=bs://&lt;id returned when the app is uploaded&gt;
+<span class="c"># user name and access key: in &lt;env&gt;.local.env or pipeline secrets – never committed</span></code></pre>
+
+<div class="box bad"><b>Status: not finished yet.</b> Two pieces are still to be built before BrowserStack works end to end:
+(1) sending the BrowserStack <b>user name and access key</b> (the <code>bstack:options</code> capability block) from config, and
+(2) <b>uploading the app</b> (<code>.apk</code>/<code>.ipa</code>) to BrowserStack and using the returned <code>bs://…</code> id.
+The full list (B1–B11) is in <code>docs/SETUP-GUIDE.md</code>, section 16. Until then use the emulator or a real phone.</div>
+
+<p>Getting started on BrowserStack:
+<a class="btn" href="https://www.browserstack.com/app-automate" target="_blank" rel="noopener">BrowserStack App Automate</a>
+<a class="btn" href="https://www.browserstack.com/docs/app-automate/appium/getting-started/c-sharp" target="_blank" rel="noopener">C# / Appium guide</a>
+<a class="btn" href="https://www.browserstack.com/docs/app-automate/appium/upload-app-from-filesystem" target="_blank" rel="noopener">Upload an app</a>
+· Alternative: <a href="https://saucelabs.com/products/mobile-testing" target="_blank" rel="noopener">Sauce Labs mobile testing</a> works the same way.</p>
+
+<h3>Device profiles – what each line controls</h3>
+<p>A <b>profile</b> = which device to open and which app to start on it. Tests never name a device; they use the profile chosen by <code>Appium__MobileProfile</code>.</p>
+<table>
+<tr><th>Line</th><th>Controls</th><th>Change it?</th></tr>
+<tr><td><code>…__platformName</code></td><td>operating system (Android / iOS)</td><td>no</td></tr>
+<tr><td><code>…__automationName</code></td><td>Appium driver (UiAutomator2 / XCUITest)</td><td>no</td></tr>
+<tr><td><code>…__deviceName</code></td><td>Android: label only. iOS: which simulator</td><td>sometimes</td></tr>
+<tr><td><b><code>…__app</code></b></td><td><b>your app file</b> (path from repo root)</td><td><b>yes – the main one</b></td></tr>
+<tr><td><code>…__appWaitActivity</code></td><td>first Android screen to wait for (app-specific)</td><td>yes, for your app</td></tr>
+<tr><td><code>…__autoGrantPermissions</code></td><td>accept permission pop-ups automatically</td><td>rarely</td></tr>
+<tr><td><code>…__platformVersion</code></td><td>iOS version of the simulator</td><td>rarely</td></tr>
+</table>
+<p>Another app build per environment: put the same <code>Appium__Profiles__android__app=…</code> line in <code>environments/qa.env</code>.</p>
+
+<h3>Finding elements</h3>
+<pre><code>private By LoginButton =&gt; Actions.ByAccessibilityId("test-LOGIN");   <span class="c">// best: works on Android and iOS</span>
+Actions.ById("com.myapp:id/login")      Actions.ByAndroidText("Login")      Actions.ByXPath("//…")</code></pre>
+<p>To see the element ids: open the <code>page-source.xml</code> attached to a failed scenario, or use <a href="https://github.com/appium/appium-inspector/releases" target="_blank" rel="noopener">Appium Inspector</a>.</p>
+
+<!-- ═══════════════════════════════ 10 ═══════════════════════════════ -->
+<h2 id="desktop">10. Desktop tests</h2>
+<div class="box note"><b>Tag:</b> <code>@desktop</code> · <b>Driver:</b> Appium + NovaWindows · <b>Shared actions:</b> <code>AppActions</code> · <b>Objects:</b> <code>Screens/Desktop/</code> · <b>Sample:</b> <code>Features/Desktop/Calculator.feature</code></div>
+<ul>
+  <li>Runs automatically on <b>Windows</b>; skipped on Linux/Mac.</li>
+  <li>Needs a logged-in desktop (true on your PC and on Microsoft-hosted Windows agents). No WinAppDriver or developer mode needed.</li>
+  <li>Marked <code>@nonparallel</code>: there is only one desktop, so these scenarios run one at a time.</li>
+  <li>The app: <code>Appium__Profiles__windows__app</code> = a Store app id (<code>Get-StartApps</code> in PowerShell shows them) or the full path of an <code>.exe</code>, e.g. <code>C:\Program Files\MyApp\MyApp.exe</code>.</li>
+  <li>Find controls by their AutomationId: <code>Actions.ByAccessibilityId("num7Button")</code>. Use <a href="https://accessibilityinsights.io/downloads/" target="_blank" rel="noopener"><b>Accessibility Insights for Windows</b></a> to see the ids.</li>
+</ul>
+
+<!-- ═══════════════════════════════ 11 ═══════════════════════════════ -->
+<h2 id="config">11. Configuration</h2>
+<p>All configuration is <b>plain text</b>: one <code>KEY=VALUE</code> per line, with a comment above it. No code change is needed to control the framework.</p>
+
+<h3>11.1 Format</h3>
+<pre><code><span class="c"># a comment</span>
+Browser__Headless=true                  <span class="c"># "__" separates levels: Browser → Headless</span>
+Users__standard__Username=standard_user
+Reporting__Dimensions=[priority, owner] <span class="c"># a list</span>
+Reporting__Title="Run #1 – nightly"     <span class="c"># quotes only when the value contains " #"</span></code></pre>
+
+<h3>11.2 The files and who wins</h3>
+<p>Files are read in this order. A later file <b>overrides</b> the same key from an earlier one.</p>
+<table>
+<tr><th>#</th><th>File</th><th>Holds</th><th>In Git?</th></tr>
+<tr><td>1</td><td><code>Config/appsettings.env</code></td><td>framework settings for all environments</td><td>yes</td></tr>
+<tr><td>2</td><td><code>Config/environments/&lt;env&gt;.env</code></td><td>URL, users, API URLs, ADO test plan of one environment</td><td>yes (no real passwords)</td></tr>
+<tr><td>3</td><td><code>Config/environments/&lt;env&gt;.local.env</code></td><td>passwords, PAT, tokens</td><td><b>no</b> (git-ignored)</td></tr>
+<tr><td>4</td><td><code>.env</code>, <code>.env.&lt;env&gt;</code> at the repo root</td><td>your machine's own overrides</td><td><b>no</b> (git-ignored)</td></tr>
+<tr><td>5</td><td>environment variables <code>AF_&lt;key&gt;</code></td><td>CI and one-off overrides</td><td>–</td></tr>
+</table>
+<div class="flow">
+  <div class="s"><b>appsettings.env</b></div><div class="a">→</div>
+  <div class="s"><b>&lt;env&gt;.env</b></div><div class="a">→</div>
+  <div class="s"><b>&lt;env&gt;.local.env</b></div><div class="a">→</div>
+  <div class="s"><b>.env</b></div><div class="a">→</div>
+  <div class="s"><b>AF_ variables</b><small>highest</small></div>
+</div>
+
+<div class="box tip"><b>Example:</b> <code>appsettings.env</code> has <code>Browser__Headless=true</code>. You want to watch the browser on your PC only → create <code>.env</code> at the repo root with <code>Browser__Headless=false</code>. Nobody else is affected and nothing is committed.</div>
+
+<h3>11.3 Where does a value go?</h3>
+<table>
+<tr><th>Kind of value</th><th>Put it in</th></tr>
+<tr><td>How the framework behaves (workers, retry, browser, screenshots)</td><td><code>appsettings.env</code></td></tr>
+<tr><td>Something that differs per environment (URL, users, API URL, test plan id, app build)</td><td><code>environments/&lt;env&gt;.env</code></td></tr>
+<tr><td>A password, PAT or token</td><td><code>environments/&lt;env&gt;.local.env</code> (never committed)</td></tr>
+<tr><td>Your personal preference (headless off, fewer workers)</td><td><code>.env</code> at the repo root</td></tr>
+<tr><td>A one-off change for one run / CI parameter</td><td><code>$env:AF_…</code> variable</td></tr>
+<tr><td><b>Test data</b> (inputs, expected messages)</td><td><b>the feature file</b> – not config</td></tr>
+</table>
+
+<!-- ═══════════════════════════════ 12 ═══════════════════════════════ -->
+<h2 id="settings">12. Every setting: what it changes</h2>
+<p><code>appsettings.env</code> lists only the settings people normally change. All others have a default in code; <b>add the line</b> to change one.</p>
+
+<h3>12.1 In <code>appsettings.env</code></h3>
+<table>
+<tr><th class="k">Key</th><th>Value now</th><th>What it changes</th><th>Change when</th></tr>
+<tr><td class="k"><code>Environment</code></td><td>demo</td><td>environment used when <code>TEST_ENV</code> is not set</td><td>your team's default env</td></tr>
+<tr><td class="k"><code>Execution__Workers</code></td><td>4</td><td>scenarios running at the same time (1 = one by one)</td><td>faster machine / debugging / flaky shared data</td></tr>
+<tr><td class="k"><code>Execution__RetryAttempts</code></td><td>3</td><td>total attempts of a failing scenario (1 = no retry)</td><td>unstable env (raise) / debugging (1)</td></tr>
+<tr><td class="k"><code>Browser__Name</code></td><td>chromium</td><td>chromium · firefox · webkit</td><td>cross-browser runs</td></tr>
+<tr><td class="k"><code>Browser__Channel</code></td><td>(empty)</td><td>use installed <code>msedge</code> / <code>chrome</code> instead of the bundled Chromium</td><td>locked-down machines, real-browser testing</td></tr>
+<tr><td class="k"><code>Browser__Headless</code></td><td>true</td><td>false = browser window visible</td><td>watching / debugging</td></tr>
+<tr><td class="k"><code>Evidence__Screenshot</code></td><td>Always</td><td>Always (every step) · OnFailure · Never</td><td>smaller reports: OnFailure</td></tr>
+<tr><td class="k"><code>Evidence__Trace</code></td><td>OnFailure</td><td>Playwright trace: Never · OnFailure · Always</td><td>deep debugging: Always</td></tr>
+<tr><td class="k"><code>Reporting__Title</code>, <code>__ProjectName</code></td><td>Test Automation…</td><td>report header (<code>{env}</code> is filled in)</td><td>new team</td></tr>
+<tr><td class="k"><code>AzureDevOps__Enabled</code></td><td>false</td><td>publish results to the ADO test plan</td><td>CI / official runs</td></tr>
+<tr><td class="k"><code>AzureDevOps__BugCreationEnabled</code></td><td>false</td><td>file bugs for failed scenarios</td><td>CI / official runs</td></tr>
+<tr><td class="k"><code>AzureDevOps__OrganizationUrl</code>, <code>__Project</code></td><td>your org</td><td>which ADO organization and project</td><td>new team</td></tr>
+<tr><td class="k"><code>Appium__MobileProfile</code> / <code>DesktopProfile</code></td><td>android / windows</td><td>which device profile is used</td><td>iOS runs</td></tr>
+<tr><td class="k"><code>Appium__ServerUrl</code></td><td>http://127.0.0.1:4723</td><td>local Appium, a grid or a device cloud</td><td>device cloud</td></tr>
+<tr><td class="k"><code>Appium__Profiles__…</code></td><td>android, ios, windows</td><td>device + <b>app path</b> per profile (<a href="#mobile">section 9</a>)</td><td>your app</td></tr>
+</table>
+
+<h3>12.2 Defaults in code (add a line only to change them)</h3>
+<table>
+<tr><th class="k">Key</th><th>Default</th><th>What it changes</th></tr>
+<tr><td class="k"><code>Browser__SlowMoMs</code></td><td>0</td><td>pause after every action (ms), to follow a test by eye</td></tr>
+<tr><td class="k"><code>Browser__ViewportWidth</code> / <code>Height</code></td><td>1500 / 900</td><td>window size</td></tr>
+<tr><td class="k"><code>Browser__IgnoreHttpsErrors</code></td><td>true</td><td>accept self-signed certificates</td></tr>
+<tr><td class="k"><code>Browser__Locale</code></td><td>en-GB</td><td>browser language / date format</td></tr>
+<tr><td class="k"><code>Browser__AutoInstall</code></td><td>true</td><td>download Playwright browsers on first run</td></tr>
+<tr><td class="k"><code>Browser__Args</code></td><td>[]</td><td>extra browser arguments</td></tr>
+<tr><td class="k"><code>Timeouts__DefaultMs</code></td><td>30000</td><td>max wait for one action (click, fill)</td></tr>
+<tr><td class="k"><code>Timeouts__NavigationMs</code></td><td>60000</td><td>max wait for a page load</td></tr>
+<tr><td class="k"><code>Timeouts__ExpectMs</code></td><td>15000</td><td>how long an assertion keeps retrying</td></tr>
+<tr><td class="k"><code>Evidence__FullPage</code></td><td>true</td><td>whole-page screenshots</td></tr>
+<tr><td class="k"><code>Evidence__OutputDir</code></td><td>TestResults/artifacts</td><td>screenshots, traces, logs</td></tr>
+<tr><td class="k"><code>AzureDevOps__TestPlanId</code></td><td>0</td><td>test plan (set in each environment file)</td></tr>
+<tr><td class="k"><code>AzureDevOps__ResultMode</code></td><td>TestRun</td><td>TestRun (run history + attachments) or TestPoint (outcome only)</td></tr>
+<tr><td class="k"><code>AzureDevOps__RunName</code></td><td>Reqnroll automation – {env} – {date}</td><td>name of the ADO test run</td></tr>
+<tr><td class="k"><code>AzureDevOps__Bug__AreaPath</code> / <code>IterationPath</code> / <code>AssignedTo</code></td><td>(ADO default)</td><td>where bugs go</td></tr>
+<tr><td class="k"><code>AzureDevOps__Bug__Tags</code></td><td>Automation;Reqnroll</td><td>bug tags</td></tr>
+<tr><td class="k"><code>AzureDevOps__Bug__Priority</code> / <code>Severity</code></td><td>2 / 3 - Medium</td><td>bug priority (a <code>@priority:Px</code> tag overrides) and severity</td></tr>
+<tr><td class="k"><code>AzureDevOps__Bug__SkipIfOpenDuplicate</code></td><td>true</td><td>comment on an open bug instead of creating a duplicate</td></tr>
+<tr><td class="k"><code>AzureDevOps__Bug__LinkToTestCase</code></td><td>true</td><td>"Tested By" link to the test case</td></tr>
+<tr><td class="k"><code>AzureDevOps__Bug__AdditionalFields__&lt;Field&gt;</code></td><td>–</td><td>custom required fields of your bug template</td></tr>
+<tr><td class="k"><code>Reporting__Enabled</code></td><td>true</td><td>create the report at all</td></tr>
+<tr><td class="k"><code>Reporting__Team</code> / <code>Logo</code></td><td>(empty)</td><td>team name and logo in the header</td></tr>
+<tr><td class="k"><code>Reporting__OutputDir</code> / <code>DataDir</code></td><td>TestResults/reporting-labs(-data)</td><td>report folders</td></tr>
+<tr><td class="k"><code>Reporting__HistoryFile</code> / <code>HistoryKeep</code></td><td>reporting-labs.history.json / 30</td><td>trend history</td></tr>
+<tr><td class="k"><code>Reporting__EmbedAttachments</code> / <code>EmbedLimitBytes</code></td><td>true / 2 MB</td><td>screenshots inside the HTML</td></tr>
+<tr><td class="k"><code>Reporting__Open</code></td><td>never</td><td>open the report after the run: never / always / on-failure</td></tr>
+<tr><td class="k"><code>Reporting__Dimensions</code></td><td>[priority, severity, feature, owner]</td><td>breakdown charts</td></tr>
+<tr><td class="k"><code>Appium__AutoStart</code></td><td>true</td><td>start the project's Appium server when none answers</td></tr>
+<tr><td class="k"><code>Appium__ServerStartTimeoutSec</code> / <code>CommandTimeoutSec</code></td><td>60 / 180</td><td>server start / one command</td></tr>
+<tr><td class="k"><code>Appium__ElementTimeoutMs</code></td><td>15000</td><td>max wait for a mobile/desktop element</td></tr>
+<tr><td class="k"><code>Appium__Profiles__&lt;p&gt;__newCommandTimeout</code></td><td>300</td><td>idle seconds before Appium ends the session</td></tr>
+<tr><td class="k"><code>Apis__&lt;name&gt;__TimeoutMs</code></td><td>30000</td><td>API request timeout</td></tr>
+<tr><td class="k"><code>Apis__&lt;name&gt;__Headers__&lt;Header&gt;</code></td><td>–</td><td>default headers (tokens in <code>&lt;env&gt;.local.env</code>)</td></tr>
+</table>
+
+<!-- ═══════════════════════════════ 13 ═══════════════════════════════ -->
+<h2 id="envs">13. Environments &amp; secrets</h2>
+<h3>13.1 An environment file</h3>
+<pre><code><span class="c"># Config/environments/qa.env</span>
+App__BaseUrl=https://qa.my-app.example
+Users__standard__Username=qa_user
+Users__admin__Username=qa_admin
+Apis__orders__BaseUrl=https://qa-api.my-app.example
+AzureDevOps__TestPlanId=123456
+<span class="c"># only values that really differ per environment:</span>
+Parameters__StoreId=1001</code></pre>
+
+<h3>13.2 Add an environment</h3>
+<ol>
+  <li>Copy <code>environments/demo.env</code> to <code>environments/qa.env</code> and change the values.</li>
+  <li>Copy <code>environments/example.local.env.template</code> to <code>environments/qa.local.env</code> and put the passwords there:
+<pre><code>Users__standard__Password=…
+Users__admin__Password=…
+AzureDevOps__Pat=…</code></pre></li>
+  <li>Run it: <code>$env:TEST_ENV='qa'; dotnet test tests/Framework.Tests</code></li>
+</ol>
+
+<h3>13.3 Using environment values in code</h3>
+<pre><code>var user = Settings.User("admin");            <span class="c">// Users__admin__Username / __Password</span>
+var store = Settings.Parameter("StoreId");    <span class="c">// Parameters__StoreId</span></code></pre>
+<p>A missing value stops the test with a message naming the exact file and line to add.</p>
+
+<div class="box bad"><b>Never commit</b> a password or PAT. Only <code>*.local.env</code>, <code>.env</code> and <code>AF_</code> variables may hold them. In CI, use secret pipeline variables, e.g. <code>AF_Users__standard__Password: $(STANDARD_PASSWORD)</code>.</div>
+
+<!-- ═══════════════════════════════ 14 ═══════════════════════════════ -->
+<h2 id="tags">14. Tags</h2>
+<p>Tags go above a <code>Feature:</code> (apply to all its scenarios) or above a <code>Scenario:</code>.</p>
+<table>
+<tr><th>Tag</th><th>Effect</th></tr>
+<tr><td>(none)</td><td>web test (browser)</td></tr>
+<tr><td><code>@api</code></td><td>API test, no browser</td></tr>
+<tr><td><code>@mobile</code></td><td>mobile app test (runs when a device is connected)</td></tr>
+<tr><td><code>@desktop</code></td><td>Windows app test (runs on Windows)</td></tr>
+<tr><td><code>@nonparallel</code></td><td>runs alone, never at the same time as another scenario</td></tr>
+<tr><td><code>@Retry(5)</code> / <code>@Retry(1)</code></td><td>attempts for this feature/scenario (1 = no retry)</td></tr>
+<tr><td><code>@screenshots</code></td><td>screenshot after every step, whatever the config</td></tr>
+<tr><td><code>@TC_123456</code></td><td>link to ADO test case 123456 (results, bugs)</td></tr>
+<tr><td><code>@priority:P1</code></td><td>report chart + bug priority</td></tr>
+<tr><td><code>@severity:critical</code>, <code>@feature:login</code>, <code>@owner:team-a</code></td><td>report breakdown charts</td></tr>
+<tr><td><code>@smoke</code>, <code>@regression</code>, any word</td><td>for filtering: <code>--filter "Category=smoke"</code></td></tr>
+<tr><td><code>@ignore</code></td><td>the scenario is not run</td></tr>
+</table>
+
+<!-- ═══════════════════════════════ 15 ═══════════════════════════════ -->
+<h2 id="addtest">15. Adding a test (flow)</h2>
+<div class="flow">
+  <div class="s"><b>1. Feature</b><small>what to test + data</small></div><div class="a">→</div>
+  <div class="s"><b>2. Reuse steps?</b><small>search existing</small></div><div class="a">→</div>
+  <div class="s"><b>3. Page / Screen</b><small>locators + flows</small></div><div class="a">→</div>
+  <div class="s"><b>4. Steps</b><small>call the page</small></div><div class="a">→</div>
+  <div class="s"><b>5. Env data</b><small>URL / users</small></div><div class="a">→</div>
+  <div class="s"><b>6. Run + report</b></div>
+</div>
+
+<h3>Step 1 – Feature file</h3>
+<p><code>tests/Framework.Tests/Features/Cart/AddToCart.feature</code></p>
+<pre><code>@feature:cart @owner:qa
+Feature: Shopping cart
+
+  Background:
+    Given I am on the demo shop login page
+    And I log in to the demo shop as the "standard" user
+
+  @smoke @priority:P1 @TC_123457
+  Scenario: Add a product to the cart
+    When I add "Sauce Labs Backpack" to the cart
+    Then the cart badge should show "1"</code></pre>
+<p>Test data (<code>"Sauce Labs Backpack"</code>, <code>"1"</code>) is written <b>in the feature</b>, so anyone reading it sees the full test.</p>
+
+<h3>Step 2 – Reuse existing steps</h3>
+<p>In the IDE (Reqnroll extension), steps that already exist are shown in colour and you can jump to them. Here the two <code>Given</code> lines already exist – only the new lines need code. Unbound steps make the test fail with a message that shows the method to add.</p>
+
+<h3>Step 3 – Page object</h3>
+<p><code>tests/Framework.Tests/Pages/Cart/CartPage.cs</code></p>
+<pre><code>public sealed class InventoryPage(CommonActions actions, FrameworkSettings settings) : BasePage(actions, settings)
+{
+    <span class="c">// ── Locators: only here ──</span>
+    private ILocator CartBadge =&gt; Actions.ByAttribute("data-test", "shopping-cart-badge");
+    private ILocator AddButton(string product) =&gt;
+        Actions.Locate($"[data-test='inventory-item']:has-text('{product}') button");
+
+    protected override string? PagePath =&gt; "/inventory.html";
+    protected override ILocator LoadedIndicator =&gt; Actions.ByAttribute("data-test", "inventory-list");
+
+    <span class="c">// ── Flows: use the shared Actions, never Playwright directly ──</span>
+    public Task AddToCartAsync(string product) =&gt; Actions.ClickAsync(AddButton(product), $"Add {product}");
+    public Task CartBadgeShouldShowAsync(string count) =&gt; Actions.ShouldHaveTextAsync(CartBadge, count, "Cart badge");
+}</code></pre>
+<p>No registration needed: pages are created automatically when a step class asks for them.</p>
+
+<h3>Step 4 – Step definitions</h3>
+<p><code>tests/Framework.Tests/StepDefinitions/Cart/CartSteps.cs</code></p>
+<pre><code>[Binding]
+public sealed class CartSteps(InventoryPage inventory)
+{
+    [When("I add {string} to the cart")]
+    public Task WhenIAddToCart(string product) =&gt; inventory.AddToCartAsync(product);
+
+    [Then("the cart badge should show {string}")]
+    public Task ThenTheCartBadgeShows(string count) =&gt; inventory.CartBadgeShouldShowAsync(count);
+}</code></pre>
+
+<h3>Step 5 – Environment data (only if new)</h3>
+<p>A new user or URL → <code>environments/&lt;env&gt;.env</code>; its password → <code>&lt;env&gt;.local.env</code>.</p>
+
+<h3>Step 6 – Run and check</h3>
+<pre><code>$env:AF_Browser__Headless='false'; dotnet test tests/Framework.Tests --filter "Name~AddAProductToTheCart"
+start TestResults\reporting-labs\index.html</code></pre>
+
+<h3>Mobile / desktop / API differences</h3>
+<table>
+<tr><th>Type</th><th>Feature tag</th><th>Object folder &amp; base class</th><th>Locator type</th><th>Actions</th></tr>
+<tr><td>Web</td><td>–</td><td><code>Pages/</code> : <code>BasePage</code></td><td><code>ILocator</code></td><td><code>CommonActions</code> (async: <code>await …Async</code>)</td></tr>
+<tr><td>Mobile</td><td><code>@mobile @nonparallel</code></td><td><code>Screens/Mobile/</code> : <code>BaseScreen</code></td><td><code>By</code></td><td><code>AppActions</code> (<code>Tap</code>, <code>Type</code>, <code>ShouldHaveText</code>)</td></tr>
+<tr><td>Desktop</td><td><code>@desktop @nonparallel</code></td><td><code>Screens/Desktop/</code> : <code>BaseScreen</code></td><td><code>By</code></td><td><code>AppActions</code></td></tr>
+<tr><td>API</td><td><code>@api</code></td><td><code>Api/</code> : <code>BaseApi</code></td><td>–</td><td><code>ApiActions</code> + ready response steps</td></tr>
+</table>
+
+<h3>Rules (checked in review)</h3>
+<ul class="checklist">
+  <li>Locators only in page/screen classes – never in steps or features.</li>
+  <li>Every click/type/assert through the shared actions class – never Playwright/Appium directly.</li>
+  <li>No <code>Thread.Sleep</code> / <code>Task.Delay</code>: the actions wait by themselves.</li>
+  <li>Test data in the feature; environment details in the env file; passwords only in <code>*.local.env</code>.</li>
+  <li>Scenarios independent of each other (any order, in parallel). Use <code>TestDataGenerator</code> for unique data.</li>
+  <li>Tag with <code>@TC_&lt;id&gt;</code> and <code>@priority:Px</code> when the test case exists in ADO.</li>
+</ul>
+
+<h3>Faster: let Claude Code write it from ADO</h3>
+<p>With Claude Code in this folder, ask: <i>"automate ADO test case 123456"</i>. The <code>ado-to-reqnroll</code> agent reads the test case through the Azure DevOps MCP server, reuses existing steps and generates feature, steps and page objects following these rules. Always review what it generates.</p>
+
+<!-- ═══════════════════════════════ 16 ═══════════════════════════════ -->
+<h2 id="actions">16. Shared actions reference</h2>
+<h3>CommonActions (web)</h3>
+<table>
+<tr><th>Group</th><th>Methods</th></tr>
+<tr><td>Locators</td><td><code>Locate</code>, <code>ByRole</code>, <code>ByLabel</code>, <code>ByText</code>, <code>ByPlaceholder</code>, <code>ByTestId</code>, <code>ByAttribute</code>, <code>ById</code></td></tr>
+<tr><td>Navigation</td><td><code>NavigateAsync</code>, <code>ReloadAsync</code>, <code>GoBackAsync</code>, <code>TitleAsync</code></td></tr>
+<tr><td>Interaction</td><td><code>ClickAsync</code>, <code>DoubleClickAsync</code>, <code>HoverAsync</code>, <code>FillAsync</code>, <code>TypeAsync</code>, <code>ClearAsync</code>, <code>PressAsync</code>, <code>PressKeyAsync</code>, <code>SelectByLabelAsync</code>, <code>SelectByValueAsync</code>, <code>SetCheckedAsync</code>, <code>UploadFileAsync</code>, <code>ClickAndSwitchToNewPageAsync</code>, <code>HandleDialogAsync</code></td></tr>
+<tr><td>Reading</td><td><code>GetTextAsync</code>, <code>GetValueAsync</code>, <code>GetAttributeAsync</code>, <code>CountAsync</code>, <code>GetAllTextsAsync</code>, <code>IsVisibleAsync</code></td></tr>
+<tr><td>Waiting</td><td><code>WaitForVisibleAsync</code>, <code>WaitForHiddenAsync</code>, <code>WaitForUrlAsync</code>, <code>WaitForNetworkIdleAsync</code>, <code>WaitForResponseAsync</code></td></tr>
+<tr><td>Assertions</td><td><code>ShouldBeVisibleAsync</code>, <code>ShouldBeHiddenAsync</code>, <code>ShouldHaveTextAsync</code>, <code>ShouldContainTextAsync</code>, <code>ShouldHaveValueAsync</code>, <code>ShouldBeEnabledAsync</code>, <code>ShouldBeDisabledAsync</code>, <code>ShouldBeCheckedAsync</code>, <code>ShouldHaveCountAsync</code>, <code>ShouldHaveAttributeAsync</code>, <code>ShouldHaveUrlContainingAsync</code>, <code>ShouldHaveTitleAsync</code>, <code>ShouldBeEqual</code></td></tr>
+</table>
+<p>Pass <code>secret: true</code> to <code>FillAsync</code>/<code>TypeAsync</code> for passwords – they are masked in logs and the report.</p>
+
+<h3>AppActions (mobile &amp; desktop)</h3>
+<table>
+<tr><th>Group</th><th>Methods</th></tr>
+<tr><td>Locators</td><td><code>ByAccessibilityId</code>, <code>ById</code>, <code>ByName</code>, <code>ByClassName</code>, <code>ByXPath</code>, <code>ByAndroidText</code></td></tr>
+<tr><td>Interaction</td><td><code>Tap</code>, <code>Type</code>, <code>Clear</code>, <code>HideKeyboard</code>, <code>Back</code></td></tr>
+<tr><td>Reading / waiting</td><td><code>GetText</code>, <code>GetAttribute</code>, <code>IsVisible</code>, <code>Count</code>, <code>WaitForVisible</code>, <code>WaitForHidden</code></td></tr>
+<tr><td>Assertions</td><td><code>ShouldBeVisible</code>, <code>ShouldBeHidden</code>, <code>ShouldHaveText</code>, <code>ShouldContainText</code></td></tr>
+</table>
+
+<h3>ApiActions (API)</h3>
+<table>
+<tr><th>Group</th><th>Methods</th></tr>
+<tr><td>Requests</td><td><code>Get</code>, <code>Post</code>, <code>Put</code>, <code>Patch</code>, <code>Delete</code>, <code>Send</code></td></tr>
+<tr><td>Reading</td><td><code>StatusCode</code>, <code>Json(path)</code>, <code>Json&lt;T&gt;(path)</code>, <code>As&lt;T&gt;()</code>, <code>Save(name, path)</code> + <code>Saved</code>, <code>Last</code></td></tr>
+<tr><td>Assertions</td><td><code>ShouldHaveStatus</code>, <code>ShouldRespondWithin</code>, <code>ShouldHaveHeader</code>, <code>ShouldMatchSchema</code>, <code>ShouldHaveJson</code>, <code>ShouldHaveJsonNotEmpty</code>, <code>ShouldHaveCount</code>, <code>ShouldHaveInEveryItem</code></td></tr>
+</table>
+
+<!-- ═══════════════════════════════ 17 ═══════════════════════════════ -->
+<h2 id="commands">17. All commands</h2>
+<p>Run from the repository folder in PowerShell.</p>
+
+<h3>Build &amp; run</h3>
+<table>
+<tr><th>Command</th><th>Does</th></tr>
+<tr><td><code>npm install</code></td><td>install report renderer and Appium (once, and after <code>package.json</code> changes)</td></tr>
+<tr><td><code>dotnet build</code></td><td>compile everything</td></tr>
+<tr><td><code>dotnet test tests/Framework.Tests</code></td><td>run all tests</td></tr>
+<tr><td><code>dotnet test tests/Framework.Core.Tests</code></td><td>unit tests of the engine</td></tr>
+<tr><td><code>dotnet test</code></td><td>both test projects</td></tr>
+</table>
+
+<h3>Choosing tests</h3>
+<table>
+<tr><th>Command</th><th>Runs</th></tr>
+<tr><td><code>--filter "Category=smoke"</code></td><td>scenarios tagged <code>@smoke</code></td></tr>
+<tr><td><code>--filter "Category=api"</code> / <code>mobile</code> / <code>desktop</code></td><td>one test type</td></tr>
+<tr><td><code>--filter "Category!=desktop"</code></td><td>everything except desktop</td></tr>
+<tr><td><code>--filter "Category=login&amp;Category=regression"</code></td><td>both tags</td></tr>
+<tr><td><code>--filter "Category=smoke|Category=api"</code></td><td>either tag</td></tr>
+<tr><td><code>--filter "Name~LogIn"</code></td><td>scenario names containing "LogIn" (spaces removed)</td></tr>
+<tr><td><code>--filter "FullyQualifiedName~DemoLogin"</code></td><td>one feature</td></tr>
+<tr><td><code>--filter "Category=TC_123456"</code></td><td>one ADO test case</td></tr>
+</table>
+
+<h3>One-off overrides (current PowerShell window only)</h3>
+<pre><code>$env:TEST_ENV='qa'                       <span class="c"># environment</span>
+$env:AF_Browser__Headless='false'        <span class="c"># watch the browser</span>
+$env:AF_Browser__Name='firefox'          <span class="c"># browser</span>
+$env:AF_Browser__Channel='msedge'        <span class="c"># installed Edge</span>
+$env:AF_Execution__Workers='1'           <span class="c"># one at a time (applied at build: dotnet test builds first)</span>
+$env:AF_Execution__RetryAttempts='1'     <span class="c"># no retry</span>
+$env:AF_Evidence__Screenshot='OnFailure' <span class="c"># fewer screenshots</span>
+$env:AF_Evidence__Trace='Always'         <span class="c"># trace for every test</span>
+$env:AF_AzureDevOps__Enabled='true'      <span class="c"># publish to ADO</span>
+Remove-Item Env:AF_Browser__Headless     <span class="c"># undo one</span></code></pre>
+<p>Or in one line without changing the window: <code>dotnet test tests/Framework.Tests -e TEST_ENV=qa -e AF_Browser__Headless=false</code></p>
+
+<h3>Mobile &amp; Appium</h3>
+<table>
+<tr><th>Command</th><th>Does</th></tr>
+<tr><td><code>.\scripts\start-android-emulator.ps1 -RunTests</code> / <code>npm run test:mobile</code></td><td>start emulator + run mobile tests</td></tr>
+<tr><td><code>.\scripts\start-android-emulator.ps1</code> / <code>npm run emulator</code></td><td>only start the emulator</td></tr>
+<tr><td><code>adb devices</code></td><td>list connected emulators/phones</td></tr>
+<tr><td><code>npm run appium</code></td><td>start Appium by hand (normally automatic)</td></tr>
+<tr><td><code>npm run appium:drivers</code></td><td>list installed Appium drivers</td></tr>
+<tr><td><code>npm run appium:doctor:android</code></td><td>check the Android setup</td></tr>
+<tr><td><code>npm run appium:ios</code></td><td>install the iOS driver (Mac)</td></tr>
+</table>
+
+<h3>Report</h3>
+<table>
+<tr><th>Command</th><th>Does</th></tr>
+<tr><td><code>start TestResults\reporting-labs\index.html</code> / <code>npm run report:open</code></td><td>open the report</td></tr>
+<tr><td><code>npm run report</code></td><td>re-create the HTML from the last run's data</td></tr>
+</table>
+
+<h3>Azure DevOps</h3>
+<table>
+<tr><th>Command</th><th>Does</th></tr>
+<tr><td><code>dotnet run --project tools/AdoSync -- --test-case 123456 123457 --feature "Login"</code></td><td>test cases → draft feature in <code>Features/Imported/</code></td></tr>
+<tr><td><code>dotnet run --project tools/AdoSync -- --suite 123456:123458</code></td><td>whole suite (planId:suiteId)</td></tr>
+</table>
+
+<!-- ═══════════════════════════════ 18 ═══════════════════════════════ -->
+<h2 id="parallel">18. Parallel &amp; retry</h2>
+<h3>Parallel</h3>
+<ul>
+  <li><code>Execution__Workers</code> scenarios run at the same time. Applied when the project is built – <code>dotnet test</code> builds first, so just run it.</li>
+  <li>The build prints <i>"Framework.Tests: N parallel worker(s)"</i> so you can confirm.</li>
+  <li><code>@nonparallel</code> scenarios run alone (mobile, desktop, tests sharing data).</li>
+  <li>Tests must not depend on each other. Use unique data (<code>TestDataGenerator</code>).</li>
+</ul>
+<h3>Retry</h3>
+<ul>
+  <li>Every failing scenario is run again, up to <code>Execution__RetryAttempts</code> total attempts (3 = first run + 2 retries).</li>
+  <li><code>@Retry(n)</code> on a feature or scenario overrides it.</li>
+  <li>Each attempt is a clean start (new browser context / app session) with its own evidence.</li>
+  <li>The log shows <code>[Retry] 'Scenario' attempt 1/3 failed, retrying... Reason: …</code></li>
+</ul>
+<table>
+<tr><th>Final result</th><th>Report</th><th>ADO result</th><th>ADO bug</th></tr>
+<tr><td>passed first time</td><td>passed</td><td>Passed</td><td>–</td></tr>
+<tr><td>failed, then passed</td><td><b>flaky</b>, every attempt shown</td><td>Passed + comment "Flaky"</td><td>none</td></tr>
+<tr><td>failed every attempt</td><td>failed, every attempt shown</td><td>Failed</td><td>one bug</td></tr>
+</table>
+
+<!-- ═══════════════════════════════ 19 ═══════════════════════════════ -->
+<h2 id="reports">19. Reports &amp; evidence</h2>
+<table>
+<tr><th>Output</th><th>Where</th></tr>
+<tr><td>HTML report</td><td><code>TestResults/reporting-labs/index.html</code></td></tr>
+<tr><td>Report data (JSON)</td><td><code>TestResults/reporting-labs-data/</code></td></tr>
+<tr><td>Screenshots, traces, page sources, API logs</td><td><code>TestResults/artifacts/&lt;scenario&gt;/</code></td></tr>
+<tr><td>TRX (Visual Studio / Azure Pipelines Tests tab)</td><td><code>TestResults/trx/</code></td></tr>
+<tr><td>Appium server log</td><td><code>TestResults/appium.log</code></td></tr>
+<tr><td>Emulator log</td><td><code>TestResults/emulator.log</code></td></tr>
+<tr><td>Run history (trends, new vs known failures)</td><td><code>reporting-labs.history.json</code></td></tr>
+</table>
+<h3>Reading the report</h3>
+<ul>
+  <li><b>Summary</b>: passed / failed / flaky / skipped, duration, trend over the last runs.</li>
+  <li><b>Breakdowns</b>: by priority, severity, feature, owner – from the tags.</li>
+  <li><b>Scenario</b>: every step with time and screenshot; the error; attachments (trace, page source, API calls); one tab per retry attempt.</li>
+  <li><b>Skipped</b> scenarios show the reason (e.g. no device connected).</li>
+  <li>A Playwright trace opens at <a href="https://trace.playwright.dev" target="_blank" rel="noopener">trace.playwright.dev</a> (drag the <code>trace.zip</code> there) – you can step through every action with the DOM and network.</li>
+</ul>
+
+<!-- ═══════════════════════════════ 20 ═══════════════════════════════ -->
+<h2 id="ado">20. Azure DevOps</h2>
+<h3>20.1 Two connections – do not mix them up</h3>
+<table>
+<tr><th></th><th>Framework (publishing results, bugs, AdoSync)</th><th>MCP server (Claude Code writing tests)</th></tr>
+<tr><td>Where configured</td><td><code>AzureDevOps__OrganizationUrl</code>, <code>__Project</code> in <code>appsettings.env</code></td><td><code>.mcp.json</code></td></tr>
+<tr><td>How it signs in</td><td>PAT (<code>AzureDevOps__Pat</code> in <code>&lt;env&gt;.local.env</code> or <code>.env</code>); in a pipeline the job token <code>SYSTEM_ACCESSTOKEN</code></td><td>your Microsoft account (browser sign-in on first use)</td></tr>
+<tr><td>Used for</td><td>results, bugs, fetching test cases</td><td>reading test cases while generating code</td></tr>
+</table>
+<p>PAT scopes needed: <b>Work Items (Read &amp; write)</b> and <b>Test Management (Read &amp; write)</b> – <a href="https://learn.microsoft.com/azure/devops/organizations/accounts/use-personal-access-tokens-to-authenticate" target="_blank" rel="noopener">how to create a PAT</a>.</p>
+
+<h3>20.2 Publishing results</h3>
+<ol>
+  <li>Tag scenarios with <code>@TC_&lt;test case id&gt;</code>.</li>
+  <li>Set the test plan per environment: <code>AzureDevOps__TestPlanId=123456</code> in <code>&lt;env&gt;.env</code>.</li>
+  <li>Turn it on: <code>AzureDevOps__Enabled=true</code> (and <code>AzureDevOps__BugCreationEnabled=true</code> for bugs).</li>
+</ol>
+<ul>
+  <li>The test point is found automatically in whichever suite holds the test case.</li>
+  <li><b>TestRun</b> mode: one ADO test run per execution, one result per scenario, with error, duration, screenshots and trace.</li>
+  <li>Results and bugs are sent <b>once, at the end</b> – so a flaky scenario never files a bug.</li>
+  <li>ADO errors are logged and <b>never</b> change a test result.</li>
+</ul>
+<h3>20.3 Bugs</h3>
+<p>Title <code>[Automation][ENV] Feature: Scenario failed</code>, repro steps with every step and the error, screenshot attached, priority from <code>@priority:Px</code>, "Tested By" link to the test case. If an open bug with the same title exists, it gets a comment instead of a duplicate.</p>
+
+<!-- ═══════════════════════════════ 21 ═══════════════════════════════ -->
+<h2 id="ci">21. CI pipeline</h2>
+<p><code>azure-pipelines.yml</code> runs on a Microsoft-hosted Windows agent. Parameters when you start it:</p>
+<table>
+<tr><th>Parameter</th><th>Effect</th></tr>
+<tr><td>Environment</td><td>sets <code>TEST_ENV</code></td></tr>
+<tr><td>Test filter</td><td>e.g. <code>Category=smoke</code></td></tr>
+<tr><td>Parallel workers</td><td>empty = from config</td></tr>
+<tr><td>Attempts per failing scenario</td><td>empty = from config</td></tr>
+<tr><td>Publish outcomes to ADO</td><td><code>AzureDevOps__Enabled</code></td></tr>
+<tr><td>Create ADO bugs</td><td><code>AzureDevOps__BugCreationEnabled</code></td></tr>
+</table>
+<p>Steps: install .NET and Node → <code>npm ci</code> → build → <code>dotnet test</code> → publish TRX (Tests tab) → publish the report as a build artifact.</p>
+<p>Secrets: add pipeline secret variables (e.g. <code>ADO_PAT</code>, user passwords) and map them to <code>AF_…</code> variables. Mobile tests are skipped on the hosted agent (no emulator) unless <code>Appium__ServerUrl</code> points to a device cloud.</p>
+
+<!-- ═══════════════════════════════ 22 ═══════════════════════════════ -->
+<h2 id="whencheck">22. What to check, when</h2>
+<table>
+<tr><th>When…</th><th>Check / change</th></tr>
+<tr><td>You start on a new machine</td><td>Section 2.1 tools; run all tests once; open the report.</td></tr>
+<tr><td>A test fails</td><td>Report → scenario → failed step screenshot and error. Web: open the trace. Mobile/desktop: <code>page-source.xml</code>. API: the API calls attachment.</td></tr>
+<tr><td>A test is flaky</td><td>Report shows it as flaky with each attempt. Fix the wait/locator; do not just raise retries.</td></tr>
+<tr><td>The UI changed</td><td>Only the locator in the page/screen class.</td></tr>
+<tr><td>A message text changed</td><td>The expected text in the feature file.</td></tr>
+<tr><td>A URL / user changed</td><td><code>environments/&lt;env&gt;.env</code>.</td></tr>
+<tr><td>A password / PAT expired</td><td><code>environments/&lt;env&gt;.local.env</code> or <code>.env</code>; in CI the secret variable.</td></tr>
+<tr><td>Tests are slow</td><td>More <code>Execution__Workers</code>; <code>Evidence__Screenshot=OnFailure</code>; <code>@nonparallel</code> only where needed.</td></tr>
+<tr><td>The environment is slow</td><td><code>Timeouts__DefaultMs</code>, <code>Timeouts__ExpectMs</code>, <code>Timeouts__NavigationMs</code>.</td></tr>
+<tr><td>A new app version for mobile</td><td>Put the file in <code>apps/</code> and update <code>Appium__Profiles__android__app</code>.</td></tr>
+<tr><td>Mobile tests show skipped</td><td>Is the emulator open? <code>adb devices</code>.</td></tr>
+<tr><td>A new environment</td><td>Section 13.2.</td></tr>
+<tr><td>Before you commit</td><td>Run the tests; no passwords in committed files; no sleeps; locators only in pages.</td></tr>
+</table>
+
+<!-- ═══════════════════════════════ 23 ═══════════════════════════════ -->
+<h2 id="trouble">23. Troubleshooting</h2>
+<table>
+<tr><th>Symptom</th><th>Cause</th><th>Fix</th></tr>
+<tr><td><i>Environment 'x' has no file</i></td><td><code>TEST_ENV</code> names an environment without a file</td><td>create <code>environments/x.env</code> or fix the name (message lists the known ones)</td></tr>
+<tr><td><i>App__BaseUrl is empty</i></td><td>no URL in the environment file</td><td>add <code>App__BaseUrl=…</code> to <code>&lt;env&gt;.env</code></td></tr>
+<tr><td><i>User 'x' … Users__x__Username</i></td><td>user missing</td><td>add the lines the message shows (password in <code>.local.env</code>)</td></tr>
+<tr><td>Step text is purple / "No matching step definition"</td><td>the sentence has no step method, or the wording differs</td><td>reuse an existing step or add the method the message shows</td></tr>
+<tr><td>Browser download fails</td><td>no internet / proxy</td><td><code>Browser__Channel=msedge</code> (uses installed Edge)</td></tr>
+<tr><td>Element not found / timeout</td><td>locator wrong, page slow, or element inside an iframe</td><td>check the screenshot and trace; fix the locator; raise timeouts only if the app is slow</td></tr>
+<tr><td>Works alone, fails in parallel</td><td>scenarios share data</td><td>unique data per scenario, or tag <code>@nonparallel</code></td></tr>
+<tr><td>Mobile: all skipped</td><td>no device connected</td><td>start the emulator (script); check <code>adb devices</code></td></tr>
+<tr><td>Emulator does not start / very slow</td><td>not enough free memory (~2.5 GB needed) – the most common mobile problem</td><td>close apps, <code>-Headless</code>, lower emulator RAM, or a real phone; see <code>TestResults/emulator.log</code>. To avoid it entirely: a device cloud (<a href="#emulator-memory">BrowserStack</a>)</td></tr>
+<tr><td>Mobile: <i>aapt2 not found</i></td><td>Build-Tools missing</td><td>Android Studio → SDK Manager → Build-Tools 34</td></tr>
+<tr><td>Appium: session does not start</td><td>wrong app path / activity / driver</td><td>check <code>TestResults/appium.log</code> and the profile lines</td></tr>
+<tr><td>Desktop: skipped</td><td>not Windows</td><td>run on Windows</td></tr>
+<tr><td>ADO: <i>integration switched on but … missing</i></td><td>no PAT / org / project</td><td>set <code>AzureDevOps__Pat</code> in <code>.local.env</code> or <code>.env</code></td></tr>
+<tr><td>ADO: nothing published</td><td><code>TestPlanId</code> not set, or no <code>@TC_</code> tags</td><td>set <code>AzureDevOps__TestPlanId</code> in <code>&lt;env&gt;.env</code>; tag scenarios</td></tr>
+<tr><td>Workers change not applied</td><td>set after the build</td><td>use <code>dotnet test</code> (builds first), not <code>--no-build</code></td></tr>
+<tr><td>Report missing / empty</td><td>Node packages not installed</td><td><code>npm install</code>, then <code>npm run report</code></td></tr>
+</table>
+
+<!-- ═══════════════════════════════ 24 ═══════════════════════════════ -->
+<h2 id="newteam">24. Setting up for a new team / application</h2>
+<ul class="checklist">
+  <li><b>Report:</b> <code>Reporting__Title</code>, <code>Reporting__ProjectName</code> (optional <code>Team</code>, <code>Logo</code>) in <code>appsettings.env</code>.</li>
+  <li><b>ADO:</b> <code>AzureDevOps__OrganizationUrl</code>, <code>AzureDevOps__Project</code>; bug area/iteration/assignee if needed; a PAT for each tester (<code>.local.env</code>).</li>
+  <li><b>Environments:</b> one <code>environments/&lt;env&gt;.env</code> per environment with <code>App__BaseUrl</code>, users, API URLs, <code>AzureDevOps__TestPlanId</code>; passwords in <code>&lt;env&gt;.local.env</code>. Set <code>Environment=</code> to your default.</li>
+  <li><b>Pipeline:</b> add your environment names to <code>values:</code> in <code>azure-pipelines.yml</code>; add secret variables.</li>
+  <li><b>Element ids:</b> agree with the developers how elements are identified (roles/labels, <code>id</code>, <code>data-testid</code>, <code>data-qa</code>…).</li>
+  <li><b>Web:</b> replace the demo pages/steps/features with your own (keep <code>BasePage</code>).</li>
+  <li><b>API:</b> add <code>Apis__&lt;name&gt;__BaseUrl</code> per environment and one <code>Api/</code> class per API.</li>
+  <li><b>Mobile:</b> put your app in <code>apps/</code>, set <code>Appium__Profiles__android__app</code> and <code>appWaitActivity</code>.</li>
+  <li><b>Desktop:</b> set <code>Appium__Profiles__windows__app</code> to your app id or <code>.exe</code> path.</li>
+  <li><b>Remove samples</b> you do not need: <code>Features/Demo</code>, <code>Features/Api/Posts.feature</code>, <code>Features/Mobile</code>, <code>Features/Desktop</code> with their steps and pages, and <code>demo.env</code>.</li>
+  <li><b>Check:</b> <code>dotnet build</code>, <code>dotnet test</code>, open the report, run the pipeline once.</li>
+</ul>
+<p>More detail for each item: <code>docs/SETUP-GUIDE.md</code>.</p>
+
+<!-- ═══════════════════════════════ 25 ═══════════════════════════════ -->
+<h2 id="limits">25. Known limits</h2>
+<table>
+<tr><th>Limit</th><th>Impact</th><th>Workaround / plan</th></tr>
+<tr><td>Device clouds (BrowserStack etc.) not wired yet</td><td>mobile runs need a local emulator or phone; hosted CI agents skip mobile</td><td>planned: cloud profile with credentials and app upload (<a href="#emulator-memory">overview</a>; details in <code>SETUP-GUIDE.md</code>, section 16)</td></tr>
+<tr><td>iOS needs a Mac</td><td>iOS tests cannot run on Windows</td><td>Mac agent or device cloud</td></tr>
+<tr><td><b>Emulator needs ~2.5 GB free memory</b></td><td>on most work laptops the emulator does not start or is slow → mobile tests skipped or flaky</td><td>close apps, <code>-Headless</code>, a phone over USB; <b>long-term: a device cloud such as BrowserStack</b> – <a href="#emulator-memory">details</a></td></tr>
+<tr><td>Workers fixed at build time</td><td>changing workers needs a build</td><td><code>dotnet test</code> always builds first</td></tr>
+<tr><td>One desktop per machine</td><td>desktop tests run one at a time</td><td>split across agents if many</td></tr>
+</table>
+
+<footer>Test Automation Framework · Guide for web, API, mobile and desktop testing · Keep this file in <code>docs/</code> and update it with any framework change.</footer>
+</main>
+</body>
+</html>

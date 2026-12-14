@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Default run settings (wired in Framework.Tests.csproj).
+     Workers, retries, browser, screenshots etc. are NOT set here: they live in Config/appsettings.json
+     (Execution, Browser, Evidence sections). Use TestRunParameters below only for one-off overrides. -->
+<RunSettings>
+  <RunConfiguration>
+    <ResultsDirectory>..\..\TestResults\trx</ResultsDirectory>
+  </RunConfiguration>
+
+  <TestRunParameters>
+    <!-- Highest-precedence config overrides, same keys as appsettings.json with ':' separators. -->
+    <!-- <Parameter name="Environment" value="demo" /> -->
+    <!-- <Parameter name="Evidence:Screenshot" value="Always" /> -->
+  </TestRunParameters>
+</RunSettings>

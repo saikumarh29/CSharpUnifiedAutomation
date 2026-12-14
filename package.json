@@ -1,0 +1,22 @@
+{
+  "name": "automation-framework-csharp-reporting",
+  "private": true,
+  "description": "Node tooling for the C# framework: reporting-labs report renderer and the Appium server + drivers",
+  "scripts": {
+    "report": "reporting-labs merge TestResults/reporting-labs-data -o TestResults/reporting-labs",
+    "report:open": "start TestResults/reporting-labs/index.html",
+    "appium": "appium server --address 127.0.0.1 --port 4723",
+    "appium:drivers": "appium driver list --installed",
+    "appium:android": "appium driver install --source=npm appium-uiautomator2-driver@8.7.3",
+    "appium:ios": "appium driver install --source=npm appium-xcuitest-driver@12.22.8",
+    "appium:doctor:android": "appium driver doctor uiautomator2",
+    "emulator": "powershell -ExecutionPolicy Bypass -File scripts/start-android-emulator.ps1",
+    "test:mobile": "powershell -ExecutionPolicy Bypass -File scripts/start-android-emulator.ps1 -RunTests"
+  },
+  "devDependencies": {
+    "appium": "3.9.1",
+    "appium-novawindows-driver": "1.5.0",
+    "appium-uiautomator2-driver": "8.7.3",
+    "reporting-labs": "0.6.6"
+  }
+}
